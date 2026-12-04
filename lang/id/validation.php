@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'required' => ':attribute wajib diisi.',
+    'string' => ':attribute harus berupa teks.',
+    'max' => ['string' => ':attribute maksimal :max karakter.', 'numeric' => ':attribute maksimal :max.', 'file' => ':attribute maksimal :max KB.', 'array' => ':attribute maksimal :max item.'],
+    'min' => ['string' => ':attribute minimal :min karakter.', 'numeric' => ':attribute minimal :min.', 'file' => ':attribute minimal :min KB.', 'array' => ':attribute minimal :min item.'],
+    'confirmed' => 'Konfirmasi :attribute tidak sama.',
+    'date' => ':attribute bukan tanggal yang valid.',
+    'before' => ':attribute harus sebelum :date.',
+    'after' => ':attribute harus setelah :date.',
+    'after_or_equal' => ':attribute harus pada atau setelah :date.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'unique' => ':attribute sudah dipakai.',
+    'integer' => ':attribute harus berupa angka.',
+    'array' => ':attribute tidak valid.',
+    'file' => ':attribute harus berupa berkas.',
+    'mimes' => ':attribute harus berformat: :values.',
+    'regex' => 'Format :attribute tidak valid.',
+    'alpha_dash' => ':attribute hanya boleh huruf, angka, strip, dan garis bawah.',
+    'current_password' => 'Password saat ini salah.',
+    'password' => [
+        'letters' => ':attribute harus mengandung huruf.',
+        'numbers' => ':attribute harus mengandung angka.',
+        'mixed' => ':attribute harus mengandung huruf besar dan kecil.',
+        'symbols' => ':attribute harus mengandung simbol.',
+        'uncompromised' => ':attribute pernah bocor di internet, pilih yang lain.',
+    ],
+    'attributes' => [
+        'name' => 'Nama', 'phone' => 'Nomor WhatsApp', 'password' => 'Password', 'username' => 'Username',
+        'birth_date' => 'Tanggal lahir', 'gender' => 'Jenis kelamin', 'school_origin' => 'Asal sekolah', 'address' => 'Alamat',
+        'major_id' => 'Jurusan', 'parent_name' => 'Nama orang tua', 'parent_phone' => 'WhatsApp orang tua', 'parent_job' => 'Pekerjaan orang tua',
+        'selection' => 'Status pendaftaran', 'photo' => 'Pas foto', 'diploma' => 'Ijazah', 'starts_on' => 'Tanggal mulai', 'ends_on' => 'Tanggal berakhir',
+        'title' => 'Judul', 'message' => 'Pesan', 'target' => 'Penerima', 'role' => 'Peran', 'code' => 'Kode',
+    ],
+];

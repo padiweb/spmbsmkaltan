@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class AcademicYearController extends Controller
+{
+    public function index()
+    {
+        $years = AcademicYear::withCount(['applicants', 'waves'])->orderByDesc('name')->get();
+        $latest = $years->first();
+        // Usulan nama tahun ajaran berikutnya, mis. 2026/2027 → 2027/2028
+        $suggest = '';
+        if ($latest && preg_match('/^(\d{4})\/(\d{4})$/', $latest->name, $m)) {
+            $suggest = ($m[1] + 1).'/'.($m[2] + 1);
+        }
+
+        return view('admin.years.index', ['years' => $years, 'suggest' => $suggest]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'regex:/^\d{4}\/\d{4}$/', 'unique:academic_years,name'],
+            'copy_from' => ['nullable', 'exists:academic_years,id'],
+            'activate' => ['nullable', 'boolean'],
+        ], ['name.regex' => 'Format harus seperti 2027/2028.', 'name.unique' => 'Tahun ajaran ini sudah ada.']);
+
+        $year = DB::transaction(function () use ($data) {
+            $year = AcademicYear::create(['name' => $data['name'], 'registration_open' => true]);
+            if (! empty($data['copy_from'])) {
+                $src = AcademicYear::findOrFail($data['copy_from']);
+                $shift = (int) substr($year->name, 0, 4) - (int) substr($src->name, 0, 4);
+                $year->copyWavesFrom($src, $shift);
+            }
+            if (! empty($data['activate'])) {
+                $year->activate();
+            }
+
+            return $year;
+        });
+
+        return redirect()->route('admin.years.show', $year)->with('ok', 'Tahun ajaran dibuat. Periksa tanggal & biaya tiap gelombang.');
+    }
+
+    public function show(AcademicYear $year)
+    {
+        $year->load('waves');
+
+        return view('admin.years.show', ['year' => $year]);
+    }
+
+    public function update(Request $request, AcademicYear $year)
+    {
+        $year->update(['registration_open' => $request->boolean('registration_open')]);
+
+        return back()->with('ok', $year->registration_open ? 'Pendaftaran DIBUKA.' : 'Pendaftaran DITUTUP.');
+    }
+
+    public function activate(AcademicYear $year)
+    {
+        $year->activate();
+
+        return back()->with('ok', "Tahun ajaran {$year->name} sekarang aktif di halaman publik.");
+    }
+
+    public function destroy(AcademicYear $year)
+    {
+        if ($year->applicants()->exists()) {
+            return back()->withErrors(['year' => 'Tahun ajaran yang sudah memiliki pendaftar tidak dapat dihapus.']);
+        }
+        if ($year->is_active) {
+            return back()->withErrors(['year' => 'Tahun ajaran aktif tidak dapat dihapus.']);
+        }
+        $year->delete();
+
+        return redirect()->route('admin.years.index')->with('ok', 'Tahun ajaran dihapus.');
+    }
+}
