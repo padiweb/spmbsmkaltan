@@ -23,7 +23,7 @@ php artisan spmb:install        # buat admin + data awal + tahun ajaran pertama 
 php artisan storage:link        # tidak wajib; berkas pendaftar sengaja TIDAK publik
 ```
 - **Document root harus folder `public/`** (bukan root proyek). Di cPanel: arahkan domain/subdomain ke `.../public`.
-- Aset frontend sudah ter-build di `public/build`. Hanya bila mengubah tampilan: `npm install && npm run build`.
+- Aset frontend ter-build ada di `public/build` (ikut repo, jadi hosting tidak perlu Node). Bila mengubah tampilan: `npm install && npm run build`.
 - Satu cron saja (untuk siaran WhatsApp bertahap):
   `* * * * * cd /path/aplikasi && php artisan schedule:run >> /dev/null 2>&1`
 - Produksi: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`.
