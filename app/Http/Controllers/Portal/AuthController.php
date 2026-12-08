@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\SendApplicantWhatsApp;
 use App\Models\AcademicYear;
 use App\Models\Applicant;
+use App\Models\User;
 use App\Support\Phone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,9 @@ class AuthController extends Controller
 {
     public function loginForm()
     {
+        if (Auth::guard('web')->check()) {
+            return redirect()->route('admin.dashboard');
+        }
         return view('portal.login', ['year' => AcademicYear::active()]);
     }
 
@@ -62,36 +66,55 @@ class AuthController extends Controller
         Auth::guard('applicant')->login($applicant);
         $request->session()->regenerate();
 
-        return redirect()->route('portal')->with('ok', 'Akun berhasil dibuat. Silakan lengkapi formulir pendaftaran.');
+        return redirect()->route('portal')->with('ok', 'Akun berhasil dibuat, tetapi pendaftaran BELUM selesai. Langkah terakhir: lengkapi formulir di bawah lalu klik "Simpan & Kirim Pendaftaran".');
     }
 
+    /**
+     * Satu form untuk semua: calon siswa (nomor WhatsApp) dan panitia/admin (username).
+     * Pesan galat sengaja seragam agar tidak membocorkan akun mana yang ada.
+     */
     public function login(Request $request)
     {
-        $request->validate(['phone' => 'required|string', 'password' => 'required|string']);
-        $phone = Phone::normalize($request->input('phone'));
-        $key = 'login:'.($phone ?? 'x').'|'.$request->ip();
+        $request->validate(['login' => 'required|string|max:60', 'password' => 'required|string']);
+        $id = trim($request->input('login'));
+        $password = $request->input('password');
+        $remember = $request->boolean('remember');
+        $key = 'login:'.strtolower($id).'|'.$request->ip();
+        $fail = 'Nomor WhatsApp / username atau password salah.';
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            $s = RateLimiter::availableIn($key);
-            throw ValidationException::withMessages(['phone' => "Terlalu banyak percobaan. Coba lagi dalam {$s} detik."]);
+            throw ValidationException::withMessages(['login' => 'Terlalu banyak percobaan. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.']);
         }
 
+        // 1) Pengelola (admin / panitia) — dikenali dari username.
+        if (User::where('username', $id)->exists()) {
+            if (Auth::guard('web')->attempt(['username' => $id, 'password' => $password, 'is_active' => true], $remember)) {
+                RateLimiter::clear($key);
+                $request->session()->regenerate();
+
+                return redirect()->intended(route('admin.dashboard'));
+            }
+            RateLimiter::hit($key, 600);
+            throw ValidationException::withMessages(['login' => $fail]);
+        }
+
+        // 2) Calon siswa — nomor WhatsApp pada tahun ajaran aktif.
+        $phone = Phone::normalize($id);
         $year = AcademicYear::active();
         $applicant = $phone && $year
             ? Applicant::where('academic_year_id', $year->id)->where('phone', $phone)->first()
             : null;
 
-        // Pesan sama untuk "nomor tidak ada" & "password salah" (tidak membocorkan akun mana yang ada).
-        if (! $applicant || ! password_verify($request->input('password'), $applicant->password)) {
+        if (! $applicant || ! password_verify($password, $applicant->password)) {
             RateLimiter::hit($key, 300);
-            throw ValidationException::withMessages(['phone' => 'Nomor WhatsApp atau password salah.']);
+            throw ValidationException::withMessages(['login' => $fail]);
         }
 
         RateLimiter::clear($key);
-        Auth::guard('applicant')->login($applicant);
+        Auth::guard('applicant')->login($applicant, $remember);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('portal'));
+        return redirect()->route('portal');
     }
 
     public function logout(Request $request)

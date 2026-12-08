@@ -5,6 +5,7 @@
     $nav = [
         ['admin.dashboard', 'Dashboard', false],
         ['admin.applicants.index', 'Pendaftar', false],
+        ['admin.checkin', 'Daftar Ulang (Scan QR)', false],
         ['admin.broadcasts.index', 'Siaran WhatsApp', false],
         ['admin.years.index', 'Tahun Ajaran & Gelombang', true],
         ['admin.majors.index', 'Jurusan', true],
@@ -28,7 +29,7 @@
             @endforeach
         </nav>
         <div class="mt-6 border-t border-slate-800 pt-4 text-sm">
-            <a href="{{ route('home') }}" target="_blank" class="block rounded-lg px-3 py-2 hover:bg-slate-800">Lihat situs ↗</a>
+            <a href="{{ route('home') }}" target="_blank" class="block rounded-lg px-3 py-2 hover:bg-slate-800"><span class="inline-flex items-center gap-1.5">Lihat situs <x-icon name="external" class="h-4 w-4" /></span></a>
             <form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="w-full rounded-lg px-3 py-2 text-left text-red-300 hover:bg-slate-800">Keluar</button></form>
         </div>
     </aside>

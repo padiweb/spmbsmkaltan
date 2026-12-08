@@ -25,7 +25,8 @@
             @auth('applicant')
                 <a href="{{ route('portal') }}" class="btn btn-primary">Portal Saya</a>
             @else
-                <a href="{{ route('login') }}" class="btn btn-primary">Login / Daftar</a>
+                <a href="{{ route('login') }}" class="px-3 py-2 text-slate-700 hover:text-brand-700">Masuk</a>
+                @if ($open)<a href="{{ route('register') }}" class="btn btn-primary">Daftar Sekarang</a>@endif
             @endauth
         </nav>
         <button class="rounded-lg p-2 text-brand-700 md:hidden" @click="menu = !menu" aria-label="Menu">
@@ -36,7 +37,8 @@
         @foreach (['#biaya' => 'Biaya', '#beasiswa' => 'Beasiswa', '#syarat' => 'Syarat & Alur', '#jurusan' => 'Jurusan', '#kontak' => 'Kontak'] as $h => $t)
             <a href="{{ $h }}" class="block py-2 text-slate-700">{{ $t }}</a>
         @endforeach
-        <a href="{{ route('login') }}" class="btn btn-primary mt-2 w-full">Login / Daftar</a>
+        @if ($open)<a href="{{ route('register') }}" class="btn btn-primary mt-2 w-full">Daftar Sekarang</a>@endif
+        <a href="{{ route('login') }}" class="btn btn-light mt-2 w-full">Sudah punya akun? Masuk</a>
     </div>
 </header>
 
@@ -50,9 +52,9 @@
             </span>
             <h1 class="mt-6 font-display text-4xl font-extrabold leading-tight text-slate-900 md:text-5xl">{{ Setting::get('hero_title') }}</h1>
             <p class="mt-5 text-lg leading-relaxed text-slate-600">{{ Setting::get('hero_text') }}</p>
-            <div class="mt-8 flex flex-wrap gap-3">
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                 @if ($open)
-                    <a href="{{ route('register') }}" class="btn btn-primary px-6 py-3 text-base">Daftar Sekarang</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary px-6 py-3 text-base sm:w-auto">Daftar Sekarang</a>
                 @else
                     <span class="btn btn-light cursor-not-allowed px-6 py-3 text-base">Pendaftaran Ditutup</span>
                 @endif
@@ -63,9 +65,9 @@
             @endif
         </div>
         <div class="grid grid-cols-2 gap-4">
-            @foreach ([['🌏', 'Program Unggulan', 'Kerja di Jepang'], ['🎓', 'Beasiswa', 'Tersedia lengkap'], ['📜', 'Sertifikasi', 'JLPT & keahlian'], ['🤝', 'Magang Industri', 'Terjamin']] as [$ic, $a, $b])
+            @foreach ([['globe', 'Program Unggulan', 'Kerja di Jepang'], ['academic-cap', 'Beasiswa', 'Tersedia lengkap'], ['shield-check', 'Sertifikasi', 'JLPT & keahlian'], ['briefcase', 'Magang Industri', 'Terjamin']] as [$ic, $a, $b])
                 <div class="card flex items-center gap-3 !p-4">
-                    <span class="grid h-12 w-12 place-items-center rounded-xl bg-brand-100 text-xl">{{ $ic }}</span>
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700"><x-icon :name="$ic" class="h-6 w-6" /></span>
                     <div><p class="text-xs text-slate-500">{{ $a }}</p><p class="text-sm font-semibold">{{ $b }}</p></div>
                 </div>
             @endforeach
@@ -92,9 +94,9 @@
                         <h3 class="text-lg font-bold">{{ $w->name }}</h3>
                         <p class="mt-1 text-sm text-slate-500">{{ $w->periodLabel() }}</p>
                         <p class="mt-4 text-2xl font-extrabold text-brand-700">Rp {{ number_format($w->totalFee(), 0, ',', '.') }}</p>
-                        @if ($w->note)<p class="mt-1 text-sm text-emerald-700">✓ {{ $w->note }}</p>@endif
+                        @if ($w->note)<p class="mt-1 flex items-center gap-1 text-sm text-emerald-700"><x-icon name="check" class="h-4 w-4" /> {{ $w->note }}</p>@endif
                         <p class="mt-4 text-sm font-semibold">
-                            @if ($state === 'open') <span class="text-brand-700">✅ DIBUKA — segera daftar</span>
+                            @if ($state === 'open') <span class="inline-flex items-center gap-1.5 text-brand-700"><x-icon name="check-circle" class="h-5 w-5" /> DIBUKA — segera daftar</span>
                             @elseif ($state === 'upcoming') <span class="text-slate-500">Segera dibuka</span>
                             @else <span class="text-slate-400">Periode berakhir</span> @endif
                         </p>
@@ -152,7 +154,7 @@
                     <div x-show="open === {{ $s->id }}" x-cloak class="border-t border-slate-100 px-5 pb-5 pt-4 text-sm text-slate-600">
                         <p>{{ $s->description }}</p>
                         @if ($s->benefitList())
-                            <ul class="mt-3 space-y-1">@foreach ($s->benefitList() as $b)<li>✓ {{ $b }}</li>@endforeach</ul>
+                            <ul class="mt-3 space-y-1.5">@foreach ($s->benefitList() as $b)<li class="flex gap-2"><x-icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />{{ $b }}</li>@endforeach</ul>
                         @endif
                     </div>
                 </div>
@@ -169,11 +171,11 @@
         <h2 class="mb-10 text-center text-3xl font-extrabold">Syarat & Alur Pendaftaran</h2>
         <div class="grid gap-6 md:grid-cols-2">
             <div class="card">
-                <h3 class="mb-4 text-lg font-bold">📋 Syarat Pendaftaran</h3>
-                <ul class="space-y-3 text-slate-700">@foreach (Setting::lines('requirements') as $l)<li class="flex gap-2"><span class="text-brand-600">✓</span>{{ $l }}</li>@endforeach</ul>
+                <h3 class="mb-4 flex items-center gap-2 text-lg font-bold"><x-icon name="clipboard" class="h-6 w-6 text-brand-600" /> Syarat Pendaftaran</h3>
+                <ul class="space-y-3 text-slate-700">@foreach (Setting::lines('requirements') as $l)<li class="flex gap-2"><x-icon name="check" class="mt-1 h-4 w-4 shrink-0 text-brand-600" />{{ $l }}</li>@endforeach</ul>
             </div>
             <div class="card">
-                <h3 class="mb-4 text-lg font-bold">🧭 Alur Pendaftaran</h3>
+                <h3 class="mb-4 flex items-center gap-2 text-lg font-bold"><x-icon name="map" class="h-6 w-6 text-brand-600" /> Alur Pendaftaran</h3>
                 <ol class="space-y-3 text-slate-700">@foreach (Setting::lines('steps') as $i => $l)<li class="flex items-center gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-700 text-xs font-bold text-white">{{ $i + 1 }}</span>{{ $l }}</li>@endforeach</ol>
             </div>
         </div>
@@ -231,10 +233,10 @@
         <h2 class="text-2xl font-extrabold">Hubungi Kami</h2>
         <p class="mt-2 text-slate-300">Tim SPMB {{ $school }} siap membantu Anda.</p>
         <div class="mt-8 grid gap-4 text-left sm:grid-cols-2">
-            <div class="rounded-2xl bg-white/5 p-5"><p class="text-xs uppercase tracking-wide text-slate-400">WhatsApp</p><p class="mt-1 text-xl font-bold">{{ Setting::get('contact_phone') }}</p><a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-primary mt-3">Chat via WhatsApp</a></div>
-            <div class="rounded-2xl bg-white/5 p-5"><p class="text-xs uppercase tracking-wide text-slate-400">Alamat</p><p class="mt-1 leading-relaxed">{{ Setting::get('school_address') }}</p></div>
+            <div class="rounded-2xl bg-white/5 p-5"><p class="flex items-center gap-1.5 text-xs uppercase tracking-wide text-slate-400"><x-icon name="phone" class="h-4 w-4" /> WhatsApp</p><p class="mt-1 text-xl font-bold">{{ Setting::get('contact_phone') }}</p><a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-primary mt-3">Chat via WhatsApp</a></div>
+            <div class="rounded-2xl bg-white/5 p-5"><p class="flex items-center gap-1.5 text-xs uppercase tracking-wide text-slate-400"><x-icon name="map-pin" class="h-4 w-4" /> Alamat</p><p class="mt-1 leading-relaxed">{{ Setting::get('school_address') }}</p></div>
         </div>
-        <p class="mt-10 text-xs text-slate-500">© {{ date('Y') }} {{ $school }} · <a href="{{ route('admin.login') }}" class="hover:text-slate-300">Admin</a></p>
+        <p class="mt-10 text-xs text-slate-500">© {{ date('Y') }} {{ $school }}</p>
     </div>
 </section>
 @endsection

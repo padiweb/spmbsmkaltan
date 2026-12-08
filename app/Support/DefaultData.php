@@ -67,6 +67,7 @@ class DefaultData
                 $year->waves()->create(['name' => $name, 'badge' => $badge, 'note' => $note, 'starts_on' => $from, 'ends_on' => $to, 'fees' => $fee($du), 'sort' => $i + 1]);
             }
         }
+        $year->seedDefaultOptions();
         if ($activate) {
             $year->activate();
         }

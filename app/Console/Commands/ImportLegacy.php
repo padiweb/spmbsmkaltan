@@ -25,6 +25,8 @@ class ImportLegacy extends Command
         $uploads = $this->option('uploads') ? rtrim($this->option('uploads'), '/\\') : null;
         $dry = $this->option('dry-run');
         $majors = Major::all();
+        $year->seedDefaultOptions();
+        $options = $year->options()->pluck('id', 'code');
         $waves = $year->waves;
 
         [$ok, $skip, $missingFiles] = [0, 0, 0];
@@ -81,6 +83,7 @@ class ImportLegacy extends Command
                     'instagram' => $r->akun_ig ?: null,
                     'tiktok' => $r->akun_tiktok ?: null,
                     'selection' => self::STATUS_SELECTION[$r->status_seleksi ?? ''] ?? null,
+                    'registration_option_id' => $options[self::STATUS_SELECTION[$r->status_seleksi ?? ''] ?? ''] ?? null,
                     'wave_id' => $wave?->id,
                     'status' => ($r->status ?? '') === 'Diverifikasi' ? Applicant::VERIFIED : ($hasForm ? Applicant::SUBMITTED : Applicant::DRAFT),
                     'submitted_at' => $hasForm ? ($r->tanggal_daftar ?? now()) : null,

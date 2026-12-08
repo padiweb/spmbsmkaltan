@@ -11,7 +11,7 @@
     <div class="flex gap-2 sm:col-span-3 lg:col-span-6">
         <button class="btn btn-primary">Terapkan</button>
         <a href="{{ route('admin.applicants.index') }}" class="btn btn-light">Reset</a>
-        <a href="{{ route('admin.applicants.export', $f) }}" class="btn btn-light ml-auto">⬇ Ekspor CSV</a>
+        <a href="{{ route('admin.applicants.export', $f) }}" class="btn btn-light ml-auto"><x-icon name="download" class="h-4 w-4" /> Ekspor CSV</a>
     </div>
 </form>
 <div class="card overflow-x-auto !p-0">

@@ -26,8 +26,9 @@
         </div>
     @endforeach
     <div class="card">
-        <h2 class="mb-3 font-bold">Seleksi</h2>
-        <p class="text-sm">FIKS: <b>{{ $fiks }}</b></p><p class="text-sm">Cadangan: <b>{{ $cadangan }}</b></p>
+        <h2 class="mb-3 font-bold">Pilihan pendaftaran</h2>
+        @foreach ($bySelection as $r)<p class="flex justify-between text-sm"><span>{{ $r->label }}</span><b>{{ $r->total }}</b></p>@endforeach
+        <p class="mt-3 flex justify-between border-t border-slate-100 pt-3 text-sm"><span>Sudah daftar ulang</span><b>{{ $reenrolled }}</b></p>
     </div>
 </div>
 <div class="card mt-5">

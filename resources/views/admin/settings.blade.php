@@ -7,6 +7,7 @@
         $txt = fn ($k, $label, $type = 'input', $hint = null) => compact('k', 'label', 'type', 'hint');
         $groups = [
             'Identitas sekolah' => [$txt('school_name', 'Nama sekolah'), $txt('school_short', 'Nama singkat'), $txt('school_address', 'Alamat', 'area'), $txt('contact_phone', 'Nomor WhatsApp kontak')],
+            'Bukti pendaftaran (cetak)' => [$txt('school_city', 'Kota (untuk tanggal & tanda tangan)'), $txt('committee_head', 'Nama Ketua Panitia SPMB', 'input', 'Dicetak di bawah tanda tangan. Kosongkan bila ingin ditulis tangan.'), $txt('proof_notes', 'Catatan di bukti pendaftaran', 'area', 'Satu catatan per baris')],
             'Beranda' => [$txt('hero_title', 'Judul utama'), $txt('hero_text', 'Teks pengantar', 'area'), $txt('closing_note', 'Catatan penutupan'), $txt('payment_note', 'Catatan pembayaran'),
                 $txt('requirements', 'Syarat pendaftaran', 'area', 'Satu syarat per baris'), $txt('steps', 'Alur pendaftaran', 'area', 'Satu langkah per baris'),
                 $txt('jp_title', 'Judul program Jepang'), $txt('jp_text', 'Deskripsi program Jepang', 'area')],
@@ -22,7 +23,7 @@
             <h2 class="font-bold">{{ $title }}</h2>
             @if ($title === 'Template pesan WhatsApp otomatis')
                 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="wa_enabled" value="1" @checked($waOn)> Aktifkan pengiriman WhatsApp otomatis</label>
-                <p class="text-xs {{ $waReady ? 'text-emerald-700' : 'text-red-600' }}">{{ $waReady ? '✓ Token Fonnte terdeteksi di server (.env).' : '✗ FONNTE_TOKEN belum diisi di file .env — pesan tidak akan terkirim.' }}</p>
+                <p class="flex items-center gap-1 text-xs {{ $waReady ? 'text-emerald-700' : 'text-red-600' }}"><x-icon :name="$waReady ? 'check-circle' : 'x-mark'" class="h-4 w-4 shrink-0" />{{ $waReady ? 'Token Fonnte terdeteksi di server (.env).' : 'FONNTE_TOKEN belum diisi di file .env — pesan tidak akan terkirim.' }}</p>
             @endif
             @foreach ($fields as $f)
                 <div>

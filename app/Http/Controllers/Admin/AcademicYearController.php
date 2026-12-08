@@ -36,7 +36,9 @@ class AcademicYearController extends Controller
                 $src = AcademicYear::findOrFail($data['copy_from']);
                 $shift = (int) substr($year->name, 0, 4) - (int) substr($src->name, 0, 4);
                 $year->copyWavesFrom($src, $shift);
+                $year->copyOptionsFrom($src);
             }
+            $year->seedDefaultOptions();
             if (! empty($data['activate'])) {
                 $year->activate();
             }
@@ -49,9 +51,9 @@ class AcademicYearController extends Controller
 
     public function show(AcademicYear $year)
     {
-        $year->load('waves');
+        $year->load('waves', 'options');
 
-        return view('admin.years.show', ['year' => $year]);
+        return view('admin.years.show', ['year' => $year, 'scholarships' => \App\Models\Scholarship::orderBy('sort')->get()]);
     }
 
     public function update(Request $request, AcademicYear $year)

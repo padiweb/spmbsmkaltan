@@ -39,7 +39,7 @@ class SpmbTest extends TestCase
     private function formData(array $o = []): array
     {
         return $o + [
-            'birth_date' => '2012-05-01', 'gender' => 'Laki-laki', 'school_origin' => 'SMP 1', 'address' => 'Jl. Mawar',
+            'birth_date' => '2012-05-01', 'gender' => 'Laki-laki', 'school_origin' => 'SMP 1', 'address' => 'Jl. Mawar No. 1, RT 01/RW 02, Tanon',
             'major_id' => Major::first()->id, 'parent_name' => 'Ayah', 'parent_phone' => '081200000000', 'parent_job' => 'Tani',
             'selection' => 'fiks',
             'photo' => UploadedFile::fake()->image('foto.jpg'), 'diploma' => UploadedFile::fake()->create('ijazah.pdf', 100, 'application/pdf'),
@@ -84,20 +84,21 @@ class SpmbTest extends TestCase
     public function test_login_generic_error_and_throttle(): void
     {
         $this->applicant();
-        $this->post('/masuk', ['phone' => '081234567890', 'password' => 'salah'])->assertSessionHasErrors(['phone' => 'Nomor WhatsApp atau password salah.']);
-        $this->post('/masuk', ['phone' => '089999999999', 'password' => 'salah'])->assertSessionHasErrors(['phone' => 'Nomor WhatsApp atau password salah.']);
+        $msg = 'Nomor WhatsApp / username atau password salah.';
+        $this->post('/masuk', ['login' => '081234567890', 'password' => 'salah'])->assertSessionHasErrors(['login' => $msg]);
+        $this->post('/masuk', ['login' => '089999999999', 'password' => 'salah'])->assertSessionHasErrors(['login' => $msg]);
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/masuk', ['phone' => '081234567890', 'password' => 'salah']);
+            $this->post('/masuk', ['login' => '081234567890', 'password' => 'salah']);
         }
         // setelah dibatasi, bahkan password benar ditolak sementara
-        $this->post('/masuk', ['phone' => '081234567890', 'password' => 'rahasia1'])->assertSessionHasErrors('phone');
+        $this->post('/masuk', ['login' => '081234567890', 'password' => 'rahasia1'])->assertSessionHasErrors('login');
         $this->assertGuest('applicant');
     }
 
     public function test_login_success(): void
     {
         $this->applicant();
-        $this->post('/masuk', ['phone' => '081234567890', 'password' => 'rahasia1'])->assertRedirect('/portal');
+        $this->post('/masuk', ['login' => '081234567890', 'password' => 'rahasia1'])->assertRedirect('/portal');
         $this->assertAuthenticated('applicant');
     }
 
@@ -148,15 +149,15 @@ class SpmbTest extends TestCase
         // pendaftar lain hanya bisa melihat berkasnya sendiri (belum ada)
         $this->actingAs($other, 'applicant')->get('/portal/berkas/foto')->assertNotFound();
         // pendaftar tidak bisa membuka rute admin
-        $this->get('/admin/pendaftar/'.$a->id.'/berkas/foto')->assertRedirect('/admin/login');
+        $this->get('/admin/pendaftar/'.$a->id.'/berkas/foto')->assertRedirect('/masuk');
         $this->assertGuest('web');
     }
 
     public function test_admin_area_requires_login_and_roles(): void
     {
         $a = $this->applicant();
-        $this->get('/admin')->assertRedirect('/admin/login');
-        $this->get('/admin/pendaftar/'.$a->id)->assertRedirect('/admin/login');
+        $this->get('/admin')->assertRedirect('/masuk');
+        $this->get('/admin/pendaftar/'.$a->id)->assertRedirect('/masuk');
 
         $staff = User::create(['name' => 'Panitia', 'username' => 'panitia', 'password' => 'Panitia123', 'role' => 'staff']);
         $this->actingAs($staff)->get('/admin/pendaftar')->assertOk();
@@ -168,8 +169,13 @@ class SpmbTest extends TestCase
     public function test_admin_login_and_verify_flow(): void
     {
         User::create(['name' => 'Adm', 'username' => 'admin', 'password' => 'Admin12345', 'role' => 'admin']);
-        $this->post('/admin/login', ['username' => 'admin', 'password' => 'salah'])->assertSessionHasErrors('username');
-        $this->post('/admin/login', ['username' => 'admin', 'password' => 'Admin12345'])->assertRedirect('/admin');
+        // satu form login untuk calon siswa & admin
+        $this->post('/masuk', ['login' => 'admin', 'password' => 'salah'])->assertSessionHasErrors('login');
+        $this->assertGuest('web');
+        $this->post('/masuk', ['login' => 'admin', 'password' => 'Admin12345'])->assertRedirect('/admin');
+        $this->assertAuthenticated('web');
+        $this->assertGuest('applicant');
+        $this->get('/admin/login')->assertRedirect('/masuk');
 
         $a = $this->applicant(['status' => 'submitted', 'selection' => 'fiks']);
         $this->post("/admin/pendaftar/{$a->id}/verifikasi")->assertRedirect();
@@ -252,5 +258,171 @@ class SpmbTest extends TestCase
         $this->assertSame(1, User::where('role', 'admin')->count());
         $this->assertSame(1, AcademicYear::where('name', '2027/2028')->count());
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Password123', User::first()->password));
+    }
+
+    public function test_status_api_is_public_and_exposes_no_applicant_data(): void
+    {
+        $this->applicant(['name' => 'Rahasia Siswa']);
+
+        $res = $this->getJson('/api/status')->assertOk()
+            ->assertJsonPath('year', $this->year->name)
+            ->assertJsonPath('registration_open', true)
+            ->assertJsonStructure(['school', 'current_wave' => ['name', 'state', 'period', 'total_fee'], 'waves', 'urls' => ['register']]);
+
+        $this->assertStringNotContainsString('Rahasia Siswa', $res->getContent());
+        $this->assertStringNotContainsString('6281234567890', $res->getContent());
+    }
+
+    private function adminUser(): User
+    {
+        return User::create(['name' => 'Adm', 'username' => 'admin', 'password' => 'Admin12345', 'role' => 'admin']);
+    }
+
+    private function option(string $code): \App\Models\RegistrationOption
+    {
+        return $this->year->options()->where('code', $code)->firstOrFail();
+    }
+
+    public function test_default_options_seeded_and_copied_to_new_year(): void
+    {
+        $this->assertSame(['fiks', 'cadangan'], $this->year->options->pluck('code')->all());
+        $this->option('cadangan')->update(['wave_rule' => 'first', 'discount_type' => 'percent', 'discount_value' => 10]);
+
+        $this->actingAs($this->adminUser())->post('/admin/tahun-ajaran', ['name' => '2028/2029', 'copy_from' => $this->year->id])->assertRedirect();
+        $new = \App\Models\AcademicYear::where('name', '2028/2029')->firstOrFail();
+        $this->assertSame(['fiks', 'cadangan'], $new->options->pluck('code')->all());
+        $this->assertSame('first', $new->options->firstWhere('code', 'cadangan')->wave_rule);
+    }
+
+    public function test_admin_configured_rule_cadangan_joins_first_wave_with_percent_discount(): void
+    {
+        $this->option('cadangan')->update(['wave_rule' => 'first', 'discount_type' => 'percent', 'discount_value' => 10]);
+        $a = $this->applicant();
+        $this->actingAs($a, 'applicant')->post('/portal', $this->formData(['selection' => 'cadangan']))->assertRedirect('/portal');
+
+        $a->refresh()->load('wave');
+        $this->assertSame('Gelombang Khusus', $a->wave->name);
+        $this->assertSame((int) round($a->wave->totalFee() * 0.10), $a->discount_amount);
+        $this->assertSame($a->wave->totalFee() - $a->discount_amount, $a->feeAfterDiscount());
+        $this->assertSame($this->option('cadangan')->id, $a->registration_option_id);
+    }
+
+    public function test_voucher_option_requires_correct_code_and_gives_amount_discount(): void
+    {
+        $this->year->options()->create(['code' => 'alumni', 'label' => 'Voucher Alumni', 'wave_rule' => 'current', 'discount_type' => 'amount', 'discount_value' => 200000, 'voucher_code' => 'ALUMNI27', 'sort' => 3]);
+        $a = $this->applicant();
+        $this->actingAs($a, 'applicant');
+
+        $this->post('/portal', $this->formData(['selection' => 'alumni', 'voucher_code' => 'salah']))->assertSessionHasErrors('voucher_code');
+        $this->assertSame('draft', $a->fresh()->status);
+
+        $this->post('/portal', $this->formData(['selection' => 'alumni', 'voucher_code' => ' alumni27 ']))->assertRedirect('/portal');
+        $this->assertSame(200000, $a->fresh()->discount_amount);
+    }
+
+    public function test_inactive_or_unknown_option_is_rejected(): void
+    {
+        $this->option('cadangan')->update(['is_active' => false]);
+        $a = $this->applicant();
+        $this->actingAs($a, 'applicant')->post('/portal', $this->formData(['selection' => 'cadangan']))->assertSessionHasErrors('selection');
+        $this->post('/portal', $this->formData(['selection' => 'gratis-semua']))->assertSessionHasErrors('selection');
+    }
+
+    public function test_admin_can_manage_options(): void
+    {
+        $this->actingAs($this->adminUser());
+        $this->post("/admin/tahun-ajaran/{$this->year->id}/pilihan", ['label' => 'Jalur Prestasi', 'wave_rule' => 'current_optional', 'discount_type' => 'amount', 'discount_value' => 'Rp 300.000', 'voucher_code' => 'abc-1', 'is_active' => '1'])->assertRedirect();
+        $o = $this->option('jalur-prestasi');
+        $this->assertSame(300000, $o->discount_value);
+        $this->assertSame('ABC-1', $o->voucher_code);
+
+        $this->put("/admin/pilihan/{$o->id}", ['label' => 'Jalur Prestasi', 'wave_rule' => 'none', 'discount_type' => 'none'])->assertRedirect();
+        $this->assertFalse($o->fresh()->is_active);
+        $this->assertSame(0, $o->fresh()->discount_value);
+
+        $this->delete("/admin/pilihan/{$o->id}")->assertRedirect();
+        $this->assertNull($this->year->options()->where('code', 'jalur-prestasi')->first());
+    }
+
+    public function test_proof_has_qr_and_official_layout_and_public_verify_masks_name(): void
+    {
+        $a = $this->applicant(['name' => 'Budi Santoso']);
+        $this->actingAs($a, 'applicant')->post('/portal', $this->formData())->assertRedirect('/portal');
+        $a->refresh();
+
+        $this->get('/portal/bukti')->assertOk()->assertSee('<svg', false)->assertSee('Bukti Pendaftaran Calon Peserta Didik Baru')->assertSee($a->registration_no);
+
+        auth('applicant')->logout();
+        $res = $this->get('/v/'.$a->verify_token)->assertOk()->assertSee('Budi S')->assertDontSee('Santoso');
+        $this->assertStringNotContainsString('6281234567890', $res->getContent());
+        $this->get('/v/'.str_repeat('x', 32))->assertNotFound();
+    }
+
+    public function test_scanning_qr_as_admin_goes_to_checkin_and_marks_reenrolled(): void
+    {
+        $a = $this->applicant();
+        $this->actingAs($a, 'applicant')->post('/portal', $this->formData());
+        $a->refresh();
+        auth('applicant')->logout();
+
+        $this->actingAs($this->adminUser(), 'web');
+        $this->get('/v/'.$a->verify_token)->assertRedirect('/admin/daftar-ulang?kode='.$a->verify_token);
+        foreach ([$a->verifyUrl(), $a->verify_token, $a->registration_no, '081234567890'] as $code) {
+            $this->get('/admin/daftar-ulang?kode='.urlencode($code))->assertOk()->assertSee('Tandai sudah daftar ulang');
+        }
+        $this->get('/admin/daftar-ulang?kode=2099-9999')->assertSee('tidak ditemukan');
+
+        $this->post("/admin/pendaftar/{$a->id}/daftar-ulang")->assertRedirect();
+        $this->assertNotNull($a->fresh()->reenrolled_at);
+        $this->post("/admin/pendaftar/{$a->id}/daftar-ulang", ['undo' => 1]);
+        $this->assertNull($a->fresh()->reenrolled_at);
+
+        $draft = $this->applicant(['phone' => '6289999999999']);
+        $this->post("/admin/pendaftar/{$draft->id}/daftar-ulang")->assertStatus(422);
+    }
+
+    public function test_form_page_renders_options_with_computed_wave_and_fee(): void
+    {
+        $a = $this->applicant();
+        $this->actingAs($a, 'applicant')->get('/portal')->assertOk()
+            ->assertSee('Masuk Gelombang 2')->assertSee('Ijazah SD/MI atau SKL SMP/MTs')->assertDontSee('Choose File');
+    }
+
+    public function test_parent_phone_and_job_are_optional_and_dash_is_accepted(): void
+    {
+        $a = $this->applicant();
+        $this->actingAs($a, 'applicant');
+        $this->post('/portal', $this->formData(['parent_phone' => '-', 'parent_job' => '']))->assertRedirect('/portal');
+        $a->refresh();
+        $this->assertNull($a->parent_phone);
+        $this->assertNull($a->parent_job);
+
+        $this->get('/portal/bukti')->assertOk();
+
+        $b = $this->applicant(['phone' => '6289999999999']);
+        $this->actingAs($b, 'applicant')->post('/portal', $this->formData(['parent_phone' => '', 'parent_job' => '-']))->assertRedirect('/portal');
+        $this->assertNull($b->fresh()->parent_phone);
+    }
+
+    public function test_parent_phone_filled_must_still_be_valid(): void
+    {
+        $a = $this->applicant();
+        $this->actingAs($a, 'applicant')->post('/portal', $this->formData(['parent_phone' => '12abc']))->assertSessionHasErrors('parent_phone');
+        $this->assertSame('draft', $a->fresh()->status);
+    }
+
+    public function test_register_goes_straight_to_form_logged_in_with_incomplete_notice(): void
+    {
+        $this->post('/buat-akun', ['name' => 'Rina', 'phone' => '081355550000', 'phone_confirmation' => '081355550000', 'password' => 'abcdef'])
+            ->assertRedirect('/portal');
+        $this->assertAuthenticated('applicant');
+        $this->get('/portal')->assertOk()->assertSee('belum selesai')->assertSee('Simpan &amp; Kirim Pendaftaran', false);
+    }
+
+    public function test_home_signup_button_points_to_register_not_login(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('/buat-akun', $html);
+        $this->assertStringNotContainsString('Login / Daftar', $html);
     }
 }

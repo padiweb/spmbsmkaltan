@@ -41,7 +41,7 @@ class Install extends Command
         $this->info('Administrator dibuat. CATAT, password hanya ditampilkan sekali:');
         $this->line('  Username : '.$this->option('username'));
         $this->line('  Password : '.$password);
-        $this->line('  Login di : '.url('/admin/login'));
+        $this->line('  Login di : '.url('/masuk'));
 
         return self::SUCCESS;
     }

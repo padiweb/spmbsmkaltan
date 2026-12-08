@@ -20,6 +20,11 @@ class AcademicYear extends Model
         return $this->hasMany(Wave::class)->orderBy('starts_on')->orderBy('sort');
     }
 
+    public function options(): HasMany
+    {
+        return $this->hasMany(RegistrationOption::class)->orderBy('sort')->orderBy('id');
+    }
+
     public function applicants(): HasMany
     {
         return $this->hasMany(Applicant::class);
@@ -53,6 +58,25 @@ class AcademicYear extends Model
             ->where(fn ($q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', $day))
             ->orderByDesc('starts_on')
             ->first();
+    }
+
+    /** Pilihan pendaftaran bawaan (FIKS & CADANGAN) bila tahun ini belum punya. */
+    public function seedDefaultOptions(): void
+    {
+        if ($this->options()->exists()) {
+            return;
+        }
+        $this->options()->createMany([
+            ['code' => 'fiks', 'label' => 'FIKS', 'description' => 'Yakin mendaftar — langsung masuk gelombang yang sedang berjalan.', 'wave_rule' => 'current', 'sort' => 1],
+            ['code' => 'cadangan', 'label' => 'CADANGAN', 'description' => 'Data tersimpan; gelombang ditetapkan panitia saat konfirmasi.', 'wave_rule' => 'none', 'sort' => 2],
+        ]);
+    }
+
+    public function copyOptionsFrom(self $source): void
+    {
+        foreach ($source->options as $o) {
+            $this->options()->create($o->only(['code', 'label', 'description', 'wave_rule', 'discount_type', 'discount_value', 'scholarship_id', 'voucher_code', 'is_active', 'sort']));
+        }
     }
 
     /**

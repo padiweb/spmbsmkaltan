@@ -6,6 +6,7 @@ use App\Http\Controllers\Portal;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/v/{token}', \App\Http\Controllers\VerifyController::class)->where('token', '[A-Za-z0-9]{32}')->middleware('throttle:60,1')->name('verify');
 
 // ── Pendaftar ─────────────────────────────────────────────
 Route::middleware('guest:applicant')->group(function () {
@@ -25,10 +26,8 @@ Route::middleware('auth:applicant')->prefix('portal')->group(function () {
 
 // ── Admin ─────────────────────────────────────────────────
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::middleware('guest:web')->group(function () {
-        Route::get('/login', [Admin\AuthController::class, 'form'])->name('login');
-        Route::post('/login', [Admin\AuthController::class, 'login'])->name('login.submit');
-    });
+    // Login admin digabung dengan form login calon siswa (/masuk); alamat lama tetap berfungsi.
+    Route::get('/login', fn () => redirect()->route('login'))->name('login');
 
     Route::middleware('auth:web')->group(function () {
         Route::post('/logout', [Admin\AuthController::class, 'logout'])->name('logout');
@@ -43,6 +42,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/pendaftar/{applicant}', [Admin\ApplicantController::class, 'update'])->name('applicants.update');
         Route::post('/pendaftar/{applicant}/verifikasi', [Admin\ApplicantController::class, 'verify'])->name('applicants.verify');
         Route::post('/pendaftar/{applicant}/batal-verifikasi', [Admin\ApplicantController::class, 'unverify'])->name('applicants.unverify');
+        Route::post('/pendaftar/{applicant}/daftar-ulang', [Admin\ApplicantController::class, 'reenroll'])->name('applicants.reenroll');
+        Route::get('/daftar-ulang', [Admin\CheckinController::class, 'index'])->name('checkin');
         Route::post('/pendaftar/{applicant}/checklist', [Admin\ApplicantController::class, 'checklist'])->name('applicants.checklist');
         Route::post('/pendaftar/{applicant}/reset-password', [Admin\ApplicantController::class, 'resetPassword'])->name('applicants.reset');
         Route::get('/pendaftar/{applicant}/berkas/{type}', [Admin\ApplicantController::class, 'file'])->whereIn('type', ['foto', 'ijazah'])->name('applicants.file');
@@ -65,6 +66,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('/tahun-ajaran/{year}/gelombang', [Admin\WaveController::class, 'store'])->name('waves.store');
             Route::put('/gelombang/{wave}', [Admin\WaveController::class, 'update'])->name('waves.update');
             Route::delete('/gelombang/{wave}', [Admin\WaveController::class, 'destroy'])->name('waves.destroy');
+            Route::post('/tahun-ajaran/{year}/pilihan', [Admin\RegistrationOptionController::class, 'store'])->name('options.store');
+            Route::put('/pilihan/{option}', [Admin\RegistrationOptionController::class, 'update'])->name('options.update');
+            Route::delete('/pilihan/{option}', [Admin\RegistrationOptionController::class, 'destroy'])->name('options.destroy');
 
             Route::resource('jurusan', Admin\MajorController::class)->parameters(['jurusan' => 'major'])->except('show')->names('majors');
             Route::resource('beasiswa', Admin\ScholarshipController::class)->parameters(['beasiswa' => 'scholarship'])->except('show')->names('scholarships');

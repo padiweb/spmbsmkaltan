@@ -23,7 +23,7 @@
                 <div class="mt-3 h-2 rounded bg-slate-100"><div class="h-2 rounded bg-brand-600" style="width: {{ $pct }}%"></div></div>
                 <p class="mt-2 text-sm text-slate-600">Terkirim <b>{{ $b->sent }}</b> · Gagal <b>{{ $b->failed }}</b> · Antre <b>{{ $b->pending }}</b> dari {{ $b->total }}</p>
                 <div class="mt-3 flex gap-2">
-                    @if ($b->status !== 'done')<form method="POST" action="{{ route('admin.broadcasts.toggle', $b) }}">@csrf<button class="btn btn-light !py-1.5">{{ $b->status === 'running' ? '⏸ Jeda' : '▶ Lanjutkan' }}</button></form>@endif
+                    @if ($b->status !== 'done')<form method="POST" action="{{ route('admin.broadcasts.toggle', $b) }}">@csrf<button class="btn btn-light !py-1.5"><x-icon :name="$b->status === 'running' ? 'pause' : 'play'" class="h-4 w-4" /> {{ $b->status === 'running' ? 'Jeda' : 'Lanjutkan' }}</button></form>@endif
                     <form method="POST" action="{{ route('admin.broadcasts.destroy', $b) }}" onsubmit="return confirm('Hapus siaran dan sisa antreannya?')">@csrf @method('DELETE')<button class="btn btn-light !py-1.5 text-red-600">Hapus</button></form>
                 </div>
             </div>

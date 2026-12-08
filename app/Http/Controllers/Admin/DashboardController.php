@@ -16,6 +16,7 @@ class DashboardController extends Controller
         $year = $years->firstWhere('id', (int) $request->query('tahun')) ?? AcademicYear::active();
         $q = fn () => Applicant::query()->where('applicants.academic_year_id', $year?->id);
 
+        $year?->load('options');
         $byMajor = $year ? $q()->leftJoin('majors', 'majors.id', '=', 'applicants.major_id')
             ->where('applicants.status', '!=', Applicant::DRAFT)
             ->select(DB::raw("coalesce(majors.name, 'Belum memilih') as label"), DB::raw('count(*) as total'))
@@ -33,8 +34,8 @@ class DashboardController extends Controller
             'draft' => $year ? $q()->where('applicants.status', 'draft')->count() : 0,
             'submitted' => $year ? $q()->where('applicants.status', 'submitted')->count() : 0,
             'verified' => $year ? $q()->where('applicants.status', 'verified')->count() : 0,
-            'fiks' => $year ? $q()->where('selection', 'fiks')->count() : 0,
-            'cadangan' => $year ? $q()->where('selection', 'cadangan')->count() : 0,
+            'bySelection' => $year ? $year->options->map(fn ($o) => (object) ['label' => $o->label, 'total' => $q()->where('registration_option_id', $o->id)->count()]) : collect(),
+            'reenrolled' => $year ? $q()->whereNotNull('reenrolled_at')->count() : 0,
             'byMajor' => $byMajor,
             'byWave' => $byWave,
             'latest' => $year ? $q()->with('major')->latest()->limit(8)->get() : collect(),

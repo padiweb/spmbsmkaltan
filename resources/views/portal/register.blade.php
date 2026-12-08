@@ -12,36 +12,33 @@
             <a href="{{ route('login') }}" class="py-3 text-slate-400 hover:bg-slate-50">LOGIN</a>
             <span class="border-b-2 border-brand-700 bg-brand-50 py-3 text-brand-700">BUAT AKUN</span>
         </div>
+        <div class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-6 py-3 text-xs font-semibold">
+            <span class="flex items-center gap-1.5 text-brand-700"><span class="grid h-5 w-5 place-items-center rounded-full bg-brand-700 text-[10px] text-white">1</span> Buat akun</span>
+            <span class="h-px flex-1 bg-slate-300"></span>
+            <span class="flex items-center gap-1.5 text-slate-500"><span class="grid h-5 w-5 place-items-center rounded-full bg-slate-300 text-[10px] text-white">2</span> Isi formulir</span>
+        </div>
         @if (! $open)
             <div class="p-7 text-center text-slate-600">Pendaftaran saat ini ditutup. Pantau informasi terbaru di beranda.<br><a href="{{ route('home') }}" class="btn btn-light mt-4">Kembali</a></div>
         @else
-        <form method="POST" action="{{ route('register.submit') }}" class="space-y-4 p-7" x-data="{ show: false }">
+        <form method="POST" action="{{ route('register.submit') }}" class="space-y-4 p-7" novalidate data-live x-data="{ show: false }">
             @csrf
-            <div>
-                <label class="label" for="name">Nama lengkap siswa</label>
-                <input id="name" name="name" value="{{ old('name') }}" class="field" placeholder="Sesuai ijazah" required maxlength="120">
-                @error('name')<p class="err">{{ $message }}</p>@enderror
+            <div data-summary hidden class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+                <p class="font-bold">Ada <span data-summary-count>0</span> isian yang perlu diperbaiki</p><ul class="mt-1 list-disc space-y-0.5 pl-5"></ul>
             </div>
+            <x-input name="name" label="Nama lengkap siswa" rules="required|min:3|max:120" placeholder="Sesuai ijazah" autocomplete="name" />
+            <x-input name="phone" type="tel" label="Nomor WhatsApp aktif" rules="required|phone" :phone="true" placeholder="08xxxxxxxxxx" hint="Dipakai sebagai username login dan untuk notifikasi." />
+            <x-input name="phone_confirmation" type="tel" label="Ulangi nomor WhatsApp" rules="required|same:phone" placeholder="Ketik ulang nomor di atas" />
             <div>
-                <label class="label" for="phone">Nomor WhatsApp aktif</label>
-                <input id="phone" name="phone" type="tel" inputmode="numeric" value="{{ old('phone') }}" class="field" placeholder="08xxxxxxxxxx" required>
-                @error('phone')<p class="err">{{ $message }}</p>@enderror
-            </div>
-            <div>
-                <label class="label" for="phone_confirmation">Ulangi nomor WhatsApp</label>
-                <input id="phone_confirmation" name="phone_confirmation" type="tel" inputmode="numeric" value="{{ old('phone_confirmation') }}" class="field" required>
-            </div>
-            <div>
-                <label class="label" for="password">Buat password</label>
+                <label class="label" for="f-password">Buat password</label>
                 <div class="relative">
-                    <input id="password" name="password" :type="show ? 'text' : 'password'" autocomplete="new-password" class="field pr-16" placeholder="Minimal 6 karakter" required minlength="6">
-                    <button type="button" @click="show = !show" class="absolute inset-y-0 right-3 text-xs font-semibold text-slate-500" x-text="show ? 'Sembunyi' : 'Lihat'"></button>
+                    <input id="f-password" name="password" :type="show ? 'text' : 'password'" autocomplete="new-password" class="field pr-20" placeholder="Minimal 6 karakter" data-rules="required|min:6" data-label="Password" @if($errors->has('password')) data-state="invalid" @endif>
+                    <button type="button" @click="show = !show" class="absolute inset-y-0 right-3 px-1 text-xs font-semibold text-brand-600" x-text="show ? 'Sembunyi' : 'Lihat'"></button>
                 </div>
-                @error('password')<p class="err">{{ $message }}</p>@enderror
+                <p class="err" data-error-for="password" role="alert" @unless($errors->has('password')) hidden @endunless>{{ $errors->first('password') }}</p>
             </div>
-            <button class="btn btn-primary w-full py-3">BUAT AKUN</button>
-            <p class="rounded-lg bg-sky-50 p-3 text-center text-xs text-sky-700">Setelah akun dibuat, Anda langsung masuk dan bisa mengisi formulir pendaftaran. Catat password Anda — password tidak dikirim lewat WhatsApp.</p>
-            <p class="text-center"><a href="{{ route('home') }}" class="text-sm text-slate-500 hover:text-brand-700">← Kembali ke beranda</a></p>
+            <button data-submit data-busy="Membuat akun…" class="btn btn-primary w-full py-3">BUAT AKUN</button>
+            <p class="rounded-lg bg-sky-50 p-3 text-center text-xs text-sky-700"><b>Membuat akun belum berarti terdaftar.</b> Setelah ini Anda langsung diarahkan ke formulir (tanpa login lagi) dan wajib mengisinya sampai selesai. Catat password Anda — password tidak dikirim lewat WhatsApp.</p>
+            <p class="text-center"><a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-700"><x-icon name="arrow-right" class="h-4 w-4 rotate-180" /> Kembali ke beranda</a></p>
         </form>
         @endif
     </div>

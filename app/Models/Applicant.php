@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Applicant extends Authenticatable
 {
@@ -13,7 +14,7 @@ class Applicant extends Authenticatable
     public const VERIFIED = 'verified';
 
     public const CHECKLIST = [
-        'skl' => 'Ijazah / SKL asli',
+        'skl' => 'Ijazah SD/MI atau SKL SMP/MTs asli',
         'foto' => 'Pas foto',
         'kk' => 'Fotokopi Kartu Keluarga',
         'akte' => 'Fotokopi Akte Kelahiran',
@@ -31,8 +32,46 @@ class Applicant extends Authenticatable
             'birth_date' => 'date',
             'submitted_at' => 'datetime',
             'verified_at' => 'datetime',
+            'reenrolled_at' => 'datetime',
             'checklist' => 'array',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $a) {
+            $a->verify_token ??= Str::random(32);
+        });
+    }
+
+    public function option(): BelongsTo
+    {
+        return $this->belongsTo(RegistrationOption::class, 'registration_option_id');
+    }
+
+    public function scholarship(): BelongsTo
+    {
+        return $this->belongsTo(Scholarship::class);
+    }
+
+    /** "Budi Santoso" → "Budi S*******" — untuk halaman verifikasi publik. */
+    public function maskedName(): string
+    {
+        return collect(preg_split('/\s+/', trim($this->name)))->map(
+            fn ($w, $i) => $i === 0 ? $w : mb_substr($w, 0, 1).str_repeat('*', max(2, mb_strlen($w) - 1))
+        )->implode(' ');
+    }
+
+    /** Tautan yang ditanam di QR bukti pendaftaran. */
+    public function verifyUrl(): string
+    {
+        return route('verify', $this->verify_token);
+    }
+
+    /** Total biaya setelah potongan. Null bila belum punya gelombang. */
+    public function feeAfterDiscount(): ?int
+    {
+        return $this->wave ? max(0, $this->wave->totalFee() - (int) $this->discount_amount) : null;
     }
 
     public function academicYear(): BelongsTo
@@ -72,7 +111,7 @@ class Applicant extends Authenticatable
 
     public function selectionLabel(): string
     {
-        return ['fiks' => 'FIKS', 'cadangan' => 'CADANGAN'][$this->selection] ?? '-';
+        return $this->option?->label ?? ($this->selection ? strtoupper($this->selection) : '-');
     }
 
     /** Nomor pendaftaran berurutan per tahun ajaran, mis. 2027-0001. */

@@ -11,7 +11,7 @@
         <div class="mb-2 flex gap-2">
             <input :name="`fees[${i}][label]`" x-model="f.label" class="field" placeholder="Nama komponen">
             <input :name="`fees[${i}][amount]`" x-model="f.amount" class="field !w-44" inputmode="numeric" placeholder="Kosong = GRATIS">
-            <button type="button" class="btn btn-light px-3" @click="fees.splice(i, 1)" aria-label="Hapus baris">✕</button>
+            <button type="button" class="btn btn-light px-3" @click="fees.splice(i, 1)" aria-label="Hapus baris"><x-icon name="x-mark" class="h-4 w-4" /></button>
         </div>
     </template>
     <button type="button" class="btn btn-light !py-1.5" @click="fees.push({label: '', amount: ''})">+ Tambah komponen</button>

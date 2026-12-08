@@ -3,19 +3,28 @@
 Sistem penerimaan peserta didik baru. **Tidak ada yang perlu diubah di kode setiap tahun** — semua dikelola dari panel admin.
 
 ## Tiap tahun ajaran baru (± 2 menit, tanpa menyentuh kode)
-1. Login `/admin/login` → **Tahun Ajaran & Gelombang** → isi nama (mis. `2028/2029`), pilih *Salin gelombang dari* tahun lalu, centang *aktif*.
+1. Login di `/masuk` (satu form untuk calon siswa & admin; admin memakai username) → **Tahun Ajaran & Gelombang** → isi nama (mis. `2028/2029`), pilih *Salin gelombang dari* tahun lalu, centang *aktif*.
    Tanggal semua gelombang otomatis bergeser +1 tahun.
 2. Buka tahun baru → sesuaikan tanggal / biaya bila berubah.
 3. Selesai. Beranda, formulir, dan penentuan gelombang otomatis mengikuti tanggal hari ini.
    Data tahun lama tetap tersimpan terpisah (filter tahun di daftar pendaftar).
 
-Jurusan, beasiswa, teks beranda, kontak, dan template WhatsApp juga diubah dari panel admin.
+Jurusan, beasiswa, teks beranda, kontak, catatan bukti pendaftaran, dan template WhatsApp juga diubah dari panel admin.
+
+### Strategi pendaftaran (tanpa ubah kode)
+Di **Tahun Ajaran & Gelombang → Pilihan pendaftaran** admin mengatur apa saja yang bisa dipilih calon siswa (bawaan: FIKS & CADANGAN):
+- **Masuk gelombang mana** saat mendaftar: gelombang berjalan (wajib / jika ada), selalu gelombang pertama, atau ditetapkan panitia nanti.
+- **Potongan** nominal (Rp) atau persen, **beasiswa** terkait, dan **kode voucher** opsional.
+- Pilihan ikut tersalin ke tahun ajaran baru. Panitia tetap bisa mengubah gelombang/potongan per pendaftar.
+
+### QR pada bukti pendaftaran
+Setiap bukti cetak punya QR unik. Publik yang memindai melihat halaman **keaslian dokumen** (nama disamarkan). Panitia yang sedang login otomatis dibawa ke halaman **Daftar Ulang** untuk menandai pendaftar sudah daftar ulang — bisa dengan kamera HP atau alat pemindai USB (menu *Daftar Ulang (Scan QR)*).
 
 ## Instalasi (hosting / server)
 Syarat: PHP ≥ 8.3 (ekstensi mbstring, pdo_mysql, fileinfo, gd/zip), MySQL/MariaDB, Composer.
 
 ```bash
-composer install --no-dev --optimize-autoloader
+composer install --no-dev --optimize-autoloader   # sudah termasuk library QR (chillerlan/php-qrcode)
 cp .env.example .env            # lalu isi APP_URL, DB_*, FONNTE_TOKEN
 php artisan key:generate
 php artisan migrate --force
@@ -27,6 +36,33 @@ php artisan storage:link        # tidak wajib; berkas pendaftar sengaja TIDAK pu
 - Satu cron saja (untuk siaran WhatsApp bertahap):
   `* * * * * cd /path/aplikasi && php artisan schedule:run >> /dev/null 2>&1`
 - Produksi: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`.
+
+## Terhubung ke website sekolah (tanpa digabung)
+Aplikasi ini sengaja terpisah dari website utama (`daftar.smkaltan.sch.id`) karena menyimpan data pribadi & ijazah.
+Agar tulisan "Dibuka Pendaftaran ..." di website utama ikut otomatis tiap tahun, website utama cukup membaca
+endpoint publik read-only `GET /api/status` (JSON, tanpa data pendaftar, di-cache 5 menit, CORS terbuka):
+
+```json
+{"school":"...","year":"2027/2028","registration_open":true,
+ "current_wave":{"name":"Gelombang 1","state":"open","period":"1 Maret – 31 Maret 2027","total_fee":1500000},
+ "waves":[...],"urls":{"register":"https://daftar.../buat-akun"}}
+```
+
+Contoh di website utama (JavaScript, tempel di halaman beranda):
+```html
+<span id="spmb-badge">Pendaftaran Siswa Baru</span>
+<script>
+fetch('https://daftar.smkaltan.sch.id/api/status')
+  .then(r => r.json())
+  .then(d => {
+    document.getElementById('spmb-badge').textContent =
+      (d.registration_open ? 'Dibuka Pendaftaran Siswa Baru ' : 'Informasi Pendaftaran ') + (d.year || '');
+  }).catch(() => {});
+</script>
+```
+
+## Memperbarui aplikasi yang sudah berjalan
+`composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan view:clear` — migrasi menambah pilihan pendaftaran bawaan (FIKS/CADANGAN) dan token QR untuk pendaftar lama.
 
 ## Pindah data dari aplikasi lama
 Isi `LEGACY_DB_*` di `.env`, lalu:
@@ -42,8 +78,8 @@ Password siswa lama tetap berlaku (hash dipakai apa adanya). Berkas disalin ke p
 - Password di-hash; **tidak dikirim lewat WhatsApp**. Login dibatasi percobaan (pendaftar & admin).
 - Berkas ijazah/foto di `storage/app/private`, hanya bisa dibuka lewat controller yang cek hak akses.
 - Gelombang & status ditentukan server (tidak bisa dimanipulasi dari form).
-- Peran: Administrator (penuh) dan Panitia (pendaftar & siaran saja). Tidak ada file reset/test di web.
+- Peran: Administrator (penuh) dan Panitia (pendaftar, daftar ulang & siaran saja). Tidak ada file reset/test di web.
 - Ekspor CSV menetralkan formula Excel.
 
 ## Tes
-`php artisan test` (21 tes: alur pendaftaran, hak akses, berkas privat, tahun ajaran, impor data lama, dll.)
+`php artisan test` (30 tes: alur pendaftaran, hak akses, berkas privat, tahun ajaran, impor data lama, dll.)
