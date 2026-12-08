@@ -15,18 +15,18 @@
     </div>
 </form>
 <div class="card overflow-x-auto !p-0">
-    <table class="w-full min-w-[800px]">
-        <thead class="bg-slate-50"><tr><th class="th">No. Daftar</th><th class="th">Nama</th><th class="th">WhatsApp</th><th class="th">Jurusan</th><th class="th">Seleksi</th><th class="th">Gelombang</th><th class="th">Status</th><th class="th"></th></tr></thead>
+    <table class="w-full xl:min-w-[800px]">
+        <thead class="bg-slate-50"><tr><th class="th hidden xl:table-cell">No. Daftar</th><th class="th">Nama</th><th class="th hidden xl:table-cell">WhatsApp</th><th class="th hidden xl:table-cell">Jurusan</th><th class="th hidden xl:table-cell">Seleksi</th><th class="th hidden xl:table-cell">Gelombang</th><th class="th hidden xl:table-cell">Status</th><th class="th"></th></tr></thead>
         <tbody class="divide-y divide-slate-100">
         @forelse ($applicants as $a)
             <tr>
-                <td class="td font-mono text-xs">{{ $a->registration_no }}</td>
-                <td class="td font-medium">{{ $a->name }}<div class="text-xs font-normal text-slate-400">{{ $a->school_origin }}</div></td>
-                <td class="td">{{ \App\Support\Phone::local($a->phone) }}</td>
-                <td class="td">{{ $a->major?->code ?? '—' }}</td>
-                <td class="td">{{ $a->selectionLabel() }}</td>
-                <td class="td">{{ $a->wave?->name ?? '—' }}</td>
-                <td class="td"><span @class(['badge', 'bg-slate-100 text-slate-600' => $a->status === 'draft', 'bg-amber-100 text-amber-800' => $a->status === 'submitted', 'bg-emerald-100 text-emerald-800' => $a->status === 'verified'])>{{ $a->statusLabel() }}</span></td>
+                <td class="td font-mono text-xs hidden xl:table-cell">{{ $a->registration_no }}</td>
+                <td class="td w-full font-medium xl:w-auto">{{ $a->name }}<div class="text-xs font-normal text-slate-400">{{ $a->school_origin }}</div><div class="mt-0.5 text-xs font-normal text-slate-500 xl:hidden">{{ $a->registration_no }} · {{ \App\Support\Phone::local($a->phone) }}@if ($a->major) · {{ $a->major->code }}@endif</div><div class="mt-1 xl:hidden"><span @class(['badge', 'bg-slate-100 text-slate-600' => $a->status === 'draft', 'bg-amber-100 text-amber-800' => $a->status === 'submitted', 'bg-emerald-100 text-emerald-800' => $a->status === 'verified'])>{{ $a->statusLabel() }}</span></div></td>
+                <td class="td hidden xl:table-cell">{{ \App\Support\Phone::local($a->phone) }}</td>
+                <td class="td hidden xl:table-cell">{{ $a->major?->code ?? '—' }}</td>
+                <td class="td hidden xl:table-cell">{{ $a->selectionLabel() }}</td>
+                <td class="td hidden xl:table-cell">{{ $a->wave?->name ?? '—' }}</td>
+                <td class="td hidden xl:table-cell"><span @class(['badge', 'bg-slate-100 text-slate-600' => $a->status === 'draft', 'bg-amber-100 text-amber-800' => $a->status === 'submitted', 'bg-emerald-100 text-emerald-800' => $a->status === 'verified'])>{{ $a->statusLabel() }}</span></td>
                 <td class="td text-right"><a href="{{ route('admin.applicants.show', $a) }}" class="btn btn-light !py-1.5">Detail</a></td>
             </tr>
         @empty
