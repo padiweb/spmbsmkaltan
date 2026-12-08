@@ -19,9 +19,12 @@ class StatusController extends Controller
         $payload = [
             'school' => Setting::get('school_name'),
             'year' => $year?->name,
-            'registration_open' => (bool) ($year?->registration_open),
-            'current_wave' => $current ? $this->wave($current, $year->registration_open) : null,
-            'waves' => ($year?->waves ?? collect())->map(fn ($w) => $this->wave($w, $year->registration_open))->values(),
+            'registration_open' => (bool) $year?->acceptsRegistration(),
+            'registration_status' => $year?->registrationStatus(),
+            'opens_on' => $year?->opens_on?->toDateString(),
+            'closes_on' => $year?->closes_on?->toDateString(),
+            'current_wave' => $current ? $this->wave($current, true) : null,
+            'waves' => ($year?->waves ?? collect())->map(fn ($w) => $this->wave($w, (bool) $year->acceptsRegistration()))->values(),
             'urls' => ['home' => route('home'), 'register' => route('register'), 'login' => route('login')],
         ];
 

@@ -18,7 +18,7 @@
             <span class="flex items-center gap-1.5 text-slate-500"><span class="grid h-5 w-5 place-items-center rounded-full bg-slate-300 text-[10px] text-white">2</span> Isi formulir</span>
         </div>
         @if (! $open)
-            <div class="p-7 text-center text-slate-600">Pendaftaran saat ini ditutup. Pantau informasi terbaru di beranda.<br><a href="{{ route('home') }}" class="btn btn-light mt-4">Kembali</a></div>
+            <div class="p-7 text-center text-slate-600">{{ $year?->closedMessage() ?? 'Pendaftaran saat ini ditutup.' }} Pantau informasi terbaru di beranda.<br><a href="{{ route('home') }}" class="btn btn-light mt-4">Kembali</a></div>
         @else
         <form method="POST" action="{{ route('register.submit') }}" class="space-y-4 p-7" novalidate data-live x-data="{ show: false }">
             @csrf

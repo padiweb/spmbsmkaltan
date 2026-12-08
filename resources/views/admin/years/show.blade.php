@@ -6,12 +6,29 @@
     @unless ($year->is_active)
         <form method="POST" action="{{ route('admin.years.activate', $year) }}">@csrf<button class="btn btn-primary">Jadikan aktif</button></form>
     @else <span class="badge bg-emerald-100 text-emerald-800">Tahun ajaran aktif</span> @endunless
-    <form method="POST" action="{{ route('admin.years.update', $year) }}" class="flex items-center gap-2">
-        @csrf @method('PUT')
-        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="registration_open" value="1" @checked($year->registration_open) onchange="this.form.submit()"> Pendaftaran dibuka</label>
-    </form>
     <form method="POST" action="{{ route('admin.years.destroy', $year) }}" class="ml-auto" onsubmit="return confirm('Hapus tahun ajaran ini?')">@csrf @method('DELETE')<button class="btn btn-light text-red-600">Hapus</button></form>
 </div>
+@php $st = $year->registrationStatus(); @endphp
+<form method="POST" action="{{ route('admin.years.update', $year) }}" class="card mb-5">
+    @csrf @method('PUT')
+    <div class="mb-3 flex flex-wrap items-center gap-3">
+        <h2 class="font-bold">Periode buka & tutup pendaftaran</h2>
+        <span @class(['badge', 'bg-emerald-100 text-emerald-800' => $st === 'open', 'bg-amber-100 text-amber-800' => $st === 'scheduled', 'bg-slate-200 text-slate-700' => $st === 'ended', 'bg-red-100 text-red-700' => $st === 'closed'])>{{ ['open' => 'Sedang dibuka', 'scheduled' => 'Terjadwal', 'ended' => 'Sudah berakhir', 'closed' => 'Ditutup manual'][$st] }}</span>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-3">
+        <div><label class="label">Dibuka mulai <span class="text-xs text-slate-400">(opsional)</span></label><input type="date" name="opens_on" value="{{ old('opens_on', $year->opens_on?->toDateString()) }}" class="field"></div>
+        <div><label class="label">Ditutup setelah <span class="text-xs text-slate-400">(opsional)</span></label><input type="date" name="closes_on" value="{{ old('closes_on', $year->closes_on?->toDateString()) }}" class="field">@error('closes_on')<p class="err">{{ $message }}</p>@enderror</div>
+        <label class="flex items-center gap-2 self-end pb-2.5 text-sm"><input type="checkbox" name="registration_open" value="1" @checked($year->registration_open)> Saklar pendaftaran aktif</label>
+    </div>
+    <p class="mt-2 text-xs text-slate-500">Pendaftaran menerima pendaftar baru bila saklar aktif <b>dan</b> hari ini berada di antara tanggal buka–tutup (jika diisi). Matikan saklar untuk menutup seketika, kapan pun.</p>
+    <button class="btn btn-primary mt-3">Simpan periode</button>
+</form>
+@if ($notices)
+    <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <p class="mb-1 flex items-center gap-2 font-bold"><x-icon name="info" class="h-5 w-5" /> Periksa jadwal gelombang</p>
+        <ul class="list-disc space-y-1 pl-6">@foreach ($notices as $n)<li>{{ $n }}</li>@endforeach</ul>
+    </div>
+@endif
 @error('year')<div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</div>@enderror
 
 @php

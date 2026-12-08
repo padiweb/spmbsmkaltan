@@ -35,7 +35,7 @@
             @if ($a->reenrolled_at)<p class="mt-2 flex items-center gap-1 text-sm font-semibold text-emerald-800"><x-icon name="check-circle" class="h-4 w-4" /> Daftar ulang tercatat {{ $a->reenrolled_at->translatedFormat('j F Y') }}</p>@endif
             <a href="{{ route('portal.proof') }}" target="_blank" class="btn btn-primary mt-3">Cetak Bukti Pendaftaran</a>
         </div>
-    @elseif ($a->isDraft() && $year->registration_open)
+    @elseif ($a->isDraft() && $year->acceptsRegistration())
         <div class="card border-brand-200 bg-brand-50">
             <h2 class="flex items-center gap-2 text-lg font-bold text-brand-800"><x-icon name="info" class="h-6 w-6" /> Pendaftaran Anda belum selesai</h2>
             <p class="mt-1 text-sm text-slate-700">Akun sudah dibuat, tetapi Anda <b>baru terdaftar setelah mengisi formulir di bawah dan menekan tombol "Simpan & Kirim Pendaftaran"</b>.</p>
@@ -52,7 +52,7 @@
     @endif
 
     @if ($a->isDraft())
-        @if (! $year->registration_open)
+        @if (! $year->acceptsRegistration())
             <div class="card text-center text-slate-600">Pendaftaran sedang ditutup.</div>
         @else
         <form method="POST" action="{{ route('portal.submit') }}" enctype="multipart/form-data" novalidate data-live class="space-y-5"

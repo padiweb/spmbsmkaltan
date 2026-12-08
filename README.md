@@ -3,13 +3,12 @@
 Sistem penerimaan peserta didik baru. **Tidak ada yang perlu diubah di kode setiap tahun** — semua dikelola dari panel admin.
 
 ## Tiap tahun ajaran baru (± 2 menit, tanpa menyentuh kode)
-1. Login di `/masuk` (satu form untuk calon siswa & admin; admin memakai username) → **Tahun Ajaran & Gelombang** → isi nama (mis. `2028/2029`), pilih *Salin gelombang dari* tahun lalu, centang *aktif*.
-   Tanggal semua gelombang otomatis bergeser +1 tahun.
-2. Buka tahun baru → sesuaikan tanggal / biaya bila berubah.
-3. Selesai. Beranda, formulir, dan penentuan gelombang otomatis mengikuti tanggal hari ini.
-   Data tahun lama tetap tersimpan terpisah (filter tahun di daftar pendaftar).
+1. Login di `/masuk` (satu form untuk calon siswa & admin; admin memakai username) → **Tahun Ajaran & Gelombang** → isi nama (mis. `2028/2029`), pilih *Salin gelombang dari* tahun lalu. Tanggal gelombang bergeser +1 tahun otomatis; pilihan pendaftaran (FIKS/CADANGAN/voucher) ikut tersalin.
+2. **Kelola** tahun baru: sesuaikan tanggal & komponen biaya tiap gelombang (tambah/ubah/hapus), strategi pilihan pendaftaran, dan **periode buka–tutup pendaftaran** (tanggal opsional + saklar manual). Halaman memberi peringatan bila jadwal gelombang tumpang tindih atau ada celah.
+3. **Jadikan aktif** saat siap diumumkan: beranda memakai tahun baru dan pendaftaran tahun sebelumnya otomatis ditutup. Dashboard mengingatkan bila tahun berikutnya belum dibuat.
+4. Data tahun lama tetap tersimpan (filter tahun di daftar pendaftar); siswa lama tetap bisa login untuk cetak bukti / daftar ulang.
 
-Jurusan, beasiswa, teks beranda, kontak, catatan bukti pendaftaran, dan template WhatsApp juga diubah dari panel admin.
+Jurusan (dengan foto), **fasilitas (dengan foto)**, beasiswa, teks beranda, kontak, catatan bukti pendaftaran, dan template WhatsApp juga diubah dari panel admin. Foto yang diunggah disimpan di `public/uploads/` (tidak ikut git) — cadangkan folder ini bersama database.
 
 ### Strategi pendaftaran (tanpa ubah kode)
 Di **Tahun Ajaran & Gelombang → Pilihan pendaftaran** admin mengatur apa saja yang bisa dipilih calon siswa (bawaan: FIKS & CADANGAN):
@@ -82,4 +81,4 @@ Password siswa lama tetap berlaku (hash dipakai apa adanya). Berkas disalin ke p
 - Ekspor CSV menetralkan formula Excel.
 
 ## Tes
-`php artisan test` (30 tes: alur pendaftaran, hak akses, berkas privat, tahun ajaran, impor data lama, dll.)
+`php artisan test` (39 tes: alur pendaftaran, hak akses, berkas privat, tahun ajaran, impor data lama, dll.)

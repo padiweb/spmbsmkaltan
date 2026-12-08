@@ -18,6 +18,7 @@ class HomeController extends Controller
             'waves' => $waves,
             'currentWave' => $year?->waveOn(),
             'majors' => Major::active()->get(),
+            'facilities' => \App\Models\Facility::active()->get(),
             'scholarships' => Scholarship::active()->get(),
         ]);
     }

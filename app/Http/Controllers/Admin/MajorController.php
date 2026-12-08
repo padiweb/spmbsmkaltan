@@ -8,18 +8,23 @@ use Illuminate\Http\Request;
 
 class MajorController extends Controller
 {
-    private function data(Request $r): array
+    private function data(Request $r, ?Major $old = null): array
     {
         $d = $r->validate([
             'code' => ['required', 'string', 'max:20'],
             'name' => ['required', 'string', 'max:120'],
             'tagline' => ['nullable', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'image' => ['nullable', 'string', 'max:200', 'regex:/^[A-Za-z0-9_\-\/\.]+$/'],
+            'image' => ['nullable', ...\App\Support\ImageUpload::RULE],
             'sort' => ['nullable', 'integer', 'min:0', 'max:999'],
         ]);
         $d['is_active'] = $r->boolean('is_active');
         $d['sort'] = $d['sort'] ?? 0;
+        unset($d['image']);
+        if ($r->hasFile('image')) {
+            $d['image'] = \App\Support\ImageUpload::store($r->file('image'), 'jurusan');
+            \App\Support\ImageUpload::delete($old?->image);
+        }
 
         return $d;
     }
@@ -48,13 +53,14 @@ class MajorController extends Controller
 
     public function update(Request $request, Major $major)
     {
-        $major->update($this->data($request));
+        $major->update($this->data($request, $major));
 
         return redirect()->route('admin.majors.index')->with('ok', 'Jurusan disimpan.');
     }
 
     public function destroy(Major $major)
     {
+        \App\Support\ImageUpload::delete($major->image);
         $major->delete(); // pendaftar lama tetap ada (major_id → null)
 
         return back()->with('ok', 'Jurusan dihapus.');

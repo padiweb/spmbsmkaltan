@@ -52,7 +52,7 @@ class PortalController extends Controller
         if (! $a->isDraft()) {
             return redirect()->route('portal');
         }
-        abort_unless($year->registration_open, 403, 'Pendaftaran sedang ditutup.');
+        abort_unless($year->acceptsRegistration(), 403, 'Pendaftaran sedang ditutup.');
 
         $options = $year->options()->where('is_active', true)->get()->keyBy('code');
         // Nomor orang tua opsional: kosong atau "-" = tidak diisi; selain itu harus nomor valid.

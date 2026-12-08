@@ -9,6 +9,7 @@
         ['admin.broadcasts.index', 'Siaran WhatsApp', false],
         ['admin.years.index', 'Tahun Ajaran & Gelombang', true],
         ['admin.majors.index', 'Jurusan', true],
+        ['admin.facilities.index', 'Fasilitas', true],
         ['admin.scholarships.index', 'Beasiswa', true],
         ['admin.settings', 'Pengaturan Situs', true],
         ['admin.users.index', 'Pengguna', true],

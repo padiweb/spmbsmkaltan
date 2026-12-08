@@ -27,13 +27,13 @@ class AuthController extends Controller
     {
         $year = AcademicYear::active();
 
-        return view('portal.register', ['year' => $year, 'open' => (bool) $year?->registration_open]);
+        return view('portal.register', ['year' => $year, 'open' => (bool) $year?->acceptsRegistration()]);
     }
 
     public function register(Request $request)
     {
         $year = AcademicYear::active();
-        abort_unless($year && $year->registration_open, 403, 'Pendaftaran sedang ditutup.');
+        abort_unless($year && $year->acceptsRegistration(), 403, 'Pendaftaran sedang ditutup.');
 
         $request->merge([
             'phone' => Phone::normalize($request->input('phone')),
@@ -101,9 +101,12 @@ class AuthController extends Controller
         // 2) Calon siswa — nomor WhatsApp pada tahun ajaran aktif.
         $phone = Phone::normalize($id);
         $year = AcademicYear::active();
-        $applicant = $phone && $year
-            ? Applicant::where('academic_year_id', $year->id)->where('phone', $phone)->first()
-            : null;
+        $applicant = null;
+        if ($phone) {
+            $applicant = $year ? Applicant::where('academic_year_id', $year->id)->where('phone', $phone)->first() : null;
+            // Setelah pergantian tahun ajaran, siswa tahun sebelumnya tetap bisa masuk (cetak bukti, daftar ulang).
+            $applicant ??= Applicant::where('phone', $phone)->orderByDesc('academic_year_id')->first();
+        }
 
         if (! $applicant || ! password_verify($password, $applicant->password)) {
             RateLimiter::hit($key, 300);

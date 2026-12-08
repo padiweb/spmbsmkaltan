@@ -71,6 +71,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('/pilihan/{option}', [Admin\RegistrationOptionController::class, 'destroy'])->name('options.destroy');
 
             Route::resource('jurusan', Admin\MajorController::class)->parameters(['jurusan' => 'major'])->except('show')->names('majors');
+            Route::resource('fasilitas', Admin\FacilityController::class)->parameters(['fasilitas' => 'facility'])->except('show')->names('facilities');
             Route::resource('beasiswa', Admin\ScholarshipController::class)->parameters(['beasiswa' => 'scholarship'])->except('show')->names('scholarships');
 
             Route::get('/pengaturan', [Admin\SettingController::class, 'edit'])->name('settings');

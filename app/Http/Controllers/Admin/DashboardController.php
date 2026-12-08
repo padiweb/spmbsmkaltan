@@ -27,7 +27,21 @@ class DashboardController extends Controller
             ->select(DB::raw("coalesce(waves.name, 'Cadangan / belum ada') as label"), DB::raw('count(*) as total'))
             ->groupBy('label')->orderByDesc('total')->get() : collect();
 
+        // Pengingat pergantian tahun ajaran: tahun depan belum dibuat padahal gelombang sudah habis / sudah Oktober.
+        $hint = null;
+        if ($year && $year->is_active && preg_match('/^(\d{4})\//', $year->name, $m)) {
+            $intake = (int) $m[1];
+            $nextName = ($intake + 1).'/'.($intake + 2);
+            $lastEnd = $year->waves()->whereNull('ends_on')->exists() ? null : $year->waves()->max('ends_on');
+            $allEnded = $lastEnd && now()->startOfDay()->gt($lastEnd);
+            $season = now()->gte(\Carbon\Carbon::create($intake, 10, 1));
+            if (! AcademicYear::where('name', $nextName)->exists() && ($allEnded || $season)) {
+                $hint = "Tahun ajaran {$nextName} belum dibuat. Buat di menu Tahun Ajaran & Gelombang — jadwal dan biaya bisa disalin dari tahun ini.";
+            }
+        }
+
         return view('admin.dashboard', [
+            'hint' => $hint,
             'years' => $years,
             'year' => $year,
             'total' => $year ? $q()->count() : 0,

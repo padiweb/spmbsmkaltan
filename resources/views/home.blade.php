@@ -4,7 +4,7 @@
     $school = Setting::get('school_name');
     $waNumber = Phone::normalize(Setting::get('contact_phone'));
     $waLink = $waNumber ? 'https://wa.me/'.$waNumber.'?text='.rawurlencode('Halo, saya ingin bertanya tentang pendaftaran '.$school) : '#';
-    $open = $year && $year->registration_open;
+    $open = $year && $year->acceptsRegistration();
 @endphp
 @extends('layouts.app')
 @section('title', 'SPMB '.($year?->name ?? '').' — '.$school)
@@ -21,6 +21,7 @@
             <a href="#beasiswa" class="hover:text-brand-700">Beasiswa</a>
             <a href="#syarat" class="hover:text-brand-700">Syarat & Alur</a>
             <a href="#jurusan" class="hover:text-brand-700">Jurusan</a>
+            @if ($facilities->isNotEmpty())<a href="#fasilitas" class="hover:text-brand-700">Fasilitas</a>@endif
             <a href="#kontak" class="hover:text-brand-700">Kontak</a>
             @auth('applicant')
                 <a href="{{ route('portal') }}" class="btn btn-primary">Portal Saya</a>
@@ -34,7 +35,8 @@
         </button>
     </div>
     <div x-show="menu" x-cloak @click="menu = false" class="border-t border-slate-100 bg-white px-5 py-3 text-sm md:hidden">
-        @foreach (['#biaya' => 'Biaya', '#beasiswa' => 'Beasiswa', '#syarat' => 'Syarat & Alur', '#jurusan' => 'Jurusan', '#kontak' => 'Kontak'] as $h => $t)
+        @foreach (['#biaya' => 'Biaya', '#beasiswa' => 'Beasiswa', '#syarat' => 'Syarat & Alur', '#jurusan' => 'Jurusan', '#fasilitas' => 'Fasilitas', '#kontak' => 'Kontak'] as $h => $t)
+            @continue($h === '#fasilitas' && $facilities->isEmpty())
             <a href="{{ $h }}" class="block py-2 text-slate-700">{{ $t }}</a>
         @endforeach
         @if ($open)<a href="{{ route('register') }}" class="btn btn-primary mt-2 w-full">Daftar Sekarang</a>@endif
@@ -56,7 +58,7 @@
                 @if ($open)
                     <a href="{{ route('register') }}" class="btn btn-primary px-6 py-3 text-base sm:w-auto">Daftar Sekarang</a>
                 @else
-                    <span class="btn btn-light cursor-not-allowed px-6 py-3 text-base">Pendaftaran Ditutup</span>
+                    <span class="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"><x-icon name="clock" class="h-5 w-5 shrink-0" /> {{ $year?->closedMessage() ?? 'Pendaftaran saat ini ditutup.' }}</span>
                 @endif
                 <a href="#beasiswa" class="btn btn-light px-6 py-3 text-base">Lihat Beasiswa</a>
             </div>
@@ -182,6 +184,26 @@
         @if ($open)<div class="mt-8 text-center"><a href="{{ route('register') }}" class="btn btn-primary px-6 py-3">Buat Akun & Daftar Sekarang</a></div>@endif
     </div>
 </section>
+
+{{-- FASILITAS --}}
+@if ($facilities->isNotEmpty())
+<section id="fasilitas" class="bg-white py-20">
+    <div class="mx-auto max-w-6xl px-5">
+        <div class="mb-10 text-center">
+            <h2 class="text-3xl font-extrabold">Fasilitas Sekolah</h2>
+            <p class="mt-2 text-slate-500">Sarana belajar dan praktik yang dapat Anda gunakan</p>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($facilities as $f)
+                <figure class="group overflow-hidden rounded-xl border border-slate-200 bg-white">
+                    <div class="aspect-[4/3] overflow-hidden bg-slate-100"><img src="{{ asset($f->image) }}" alt="{{ $f->name }}" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105"></div>
+                    <figcaption class="p-4"><h3 class="font-bold text-slate-900">{{ $f->name }}</h3>@if ($f->description)<p class="mt-1 text-sm text-slate-600">{{ $f->description }}</p>@endif</figcaption>
+                </figure>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
 
 {{-- JURUSAN --}}
 <section id="jurusan" class="bg-slate-50 py-20">

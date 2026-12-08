@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\DB;
 
 class AcademicYear extends Model
 {
-    protected $fillable = ['name', 'is_active', 'registration_open'];
+    protected $fillable = ['name', 'is_active', 'registration_open', 'opens_on', 'closes_on'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'registration_open' => 'boolean'];
+        return ['is_active' => 'boolean', 'registration_open' => 'boolean', 'opens_on' => 'date', 'closes_on' => 'date'];
     }
 
     public function waves(): HasMany
@@ -37,10 +37,46 @@ class AcademicYear extends Model
             ?? static::query()->latest('id')->first();
     }
 
+    /**
+     * Pendaftaran menerima pendaftar baru? Saklar manual DAN jendela tanggal (bila diisi) harus sama-sama lolos.
+     */
+    public function acceptsRegistration(?\DateTimeInterface $at = null): bool
+    {
+        return $this->registrationStatus($at) === 'open';
+    }
+
+    /** open | scheduled (belum waktunya) | ended (lewat batas) | closed (saklar manual mati). */
+    public function registrationStatus(?\DateTimeInterface $at = null): string
+    {
+        if (! $this->registration_open) {
+            return 'closed';
+        }
+        $day = ($at ? \Carbon\Carbon::instance($at) : now())->startOfDay();
+        if ($this->opens_on && $day->lt($this->opens_on)) {
+            return 'scheduled';
+        }
+        if ($this->closes_on && $day->gt($this->closes_on)) {
+            return 'ended';
+        }
+
+        return 'open';
+    }
+
+    /** Kalimat untuk publik saat pendaftaran tidak menerima pendaftar. */
+    public function closedMessage(): string
+    {
+        return match ($this->registrationStatus()) {
+            'scheduled' => 'Pendaftaran dibuka mulai '.$this->opens_on->translatedFormat('j F Y').'.',
+            'ended' => 'Pendaftaran sudah ditutup pada '.$this->closes_on->translatedFormat('j F Y').'.',
+            default => 'Pendaftaran saat ini ditutup.',
+        };
+    }
+
+    /** Menjadikan tahun ini aktif; pendaftaran tahun sebelumnya otomatis ditutup (data tetap aman). */
     public function activate(): void
     {
         DB::transaction(function () {
-            static::query()->update(['is_active' => false]);
+            static::query()->whereKeyNot($this->getKey())->update(['is_active' => false, 'registration_open' => false]);
             $this->update(['is_active' => true]);
         });
     }
@@ -48,7 +84,7 @@ class AcademicYear extends Model
     /** Gelombang yang sedang berjalan pada tanggal tertentu, atau null bila tutup. */
     public function waveOn(?\DateTimeInterface $date = null): ?Wave
     {
-        if (! $this->registration_open) {
+        if (! $this->acceptsRegistration($date)) {
             return null;
         }
         $day = ($date ? \Carbon\Carbon::instance($date) : now())->toDateString();

@@ -19,7 +19,9 @@ class AcademicYearController extends Controller
             $suggest = ($m[1] + 1).'/'.($m[2] + 1);
         }
 
-        return view('admin.years.index', ['years' => $years, 'suggest' => $suggest]);
+        $active = $years->firstWhere('is_active', true);
+
+        return view('admin.years.index', ['years' => $years, 'suggest' => $suggest, 'active' => $active]);
     }
 
     public function store(Request $request)
@@ -53,14 +55,56 @@ class AcademicYearController extends Controller
     {
         $year->load('waves', 'options');
 
-        return view('admin.years.show', ['year' => $year, 'scholarships' => \App\Models\Scholarship::orderBy('sort')->get()]);
+        return view('admin.years.show', [
+            'year' => $year,
+            'scholarships' => \App\Models\Scholarship::orderBy('sort')->get(),
+            'notices' => $this->waveNotices($year),
+        ]);
     }
 
     public function update(Request $request, AcademicYear $year)
     {
-        $year->update(['registration_open' => $request->boolean('registration_open')]);
+        $data = $request->validate([
+            'opens_on' => ['nullable', 'date'],
+            'closes_on' => ['nullable', 'date', 'after_or_equal:opens_on'],
+        ], ['closes_on.after_or_equal' => 'Tanggal tutup tidak boleh sebelum tanggal buka.']);
+        $year->update([
+            'registration_open' => $request->boolean('registration_open'),
+            'opens_on' => $data['opens_on'] ?? null,
+            'closes_on' => $data['closes_on'] ?? null,
+        ]);
 
-        return back()->with('ok', $year->registration_open ? 'Pendaftaran DIBUKA.' : 'Pendaftaran DITUTUP.');
+        return back()->with('ok', match ($year->registrationStatus()) {
+            'open' => 'Pendaftaran DIBUKA untuk umum.',
+            'scheduled' => 'Pendaftaran dijadwalkan dibuka '.$year->opens_on->translatedFormat('j F Y').'.',
+            'ended' => 'Pendaftaran sudah DITUTUP (lewat tanggal tutup).',
+            default => 'Pendaftaran DITUTUP (saklar manual mati).',
+        });
+    }
+
+    /** Peringatan jadwal gelombang: tumpang tindih, celah, dan hari ini tidak tercakup. */
+    private function waveNotices(AcademicYear $year): array
+    {
+        $w = $year->waves->sortBy('starts_on')->values();
+        $notes = [];
+        foreach ($w as $i => $cur) {
+            $next = $w[$i + 1] ?? null;
+            if (! $next) {
+                continue;
+            }
+            if (! $cur->ends_on) {
+                $notes[] = "{$cur->name} tidak punya tanggal berakhir, tetapi {$next->name} dimulai sesudahnya — isi tanggal berakhir {$cur->name}.";
+            } elseif ($cur->ends_on->gte($next->starts_on)) {
+                $notes[] = "{$cur->name} dan {$next->name} tumpang tindih tanggalnya.";
+            } elseif ($cur->ends_on->copy()->addDay()->lt($next->starts_on)) {
+                $notes[] = 'Ada celah tanpa gelombang antara '.$cur->ends_on->translatedFormat('j F').' dan '.$next->starts_on->translatedFormat('j F Y').' (pendaftar FIKS ditolak pada rentang itu).';
+            }
+        }
+        if ($year->is_active && $year->acceptsRegistration() && $w->isNotEmpty() && ! $year->waveOn()) {
+            $notes[] = 'Hari ini tidak ada gelombang yang berjalan, padahal pendaftaran dibuka. Periksa tanggal gelombang.';
+        }
+
+        return $notes;
     }
 
     public function activate(AcademicYear $year)

@@ -425,4 +425,80 @@ class SpmbTest extends TestCase
         $this->assertStringContainsString('/buat-akun', $html);
         $this->assertStringNotContainsString('Login / Daftar', $html);
     }
+
+    private function admin(): User
+    {
+        return User::create(['name' => 'Admin', 'username' => 'adm', 'password' => 'rahasia123', 'role' => 'admin']);
+    }
+
+    public function test_registration_window_controls_signup(): void
+    {
+        $this->year->update(['opens_on' => '2027-05-01', 'closes_on' => null]);
+        $this->assertSame('scheduled', $this->year->fresh()->registrationStatus());
+        $this->get('/buat-akun')->assertOk()->assertSee('dibuka mulai 1 Mei 2027');
+        $this->post('/buat-akun', ['name' => 'Rina', 'phone' => '081355550000', 'phone_confirmation' => '081355550000', 'password' => 'abcdef'])->assertForbidden();
+
+        $this->year->update(['opens_on' => '2027-03-01', 'closes_on' => '2027-04-09']);
+        $this->assertSame('ended', $this->year->fresh()->registrationStatus());
+        $this->get('/')->assertOk()->assertSee('sudah ditutup pada 9 April 2027');
+
+        $this->year->update(['closes_on' => '2027-04-10']); // hari terakhir masih dibuka
+        $this->assertTrue($this->year->fresh()->acceptsRegistration());
+        $this->year->update(['registration_open' => false]);
+        $this->assertSame('closed', $this->year->fresh()->registrationStatus());
+    }
+
+    public function test_admin_can_set_registration_window_and_validates_order(): void
+    {
+        $this->actingAs($this->admin(), 'web');
+        $this->put('/admin/tahun-ajaran/'.$this->year->id, ['registration_open' => 1, 'opens_on' => '2027-03-01', 'closes_on' => '2027-02-01'])->assertSessionHasErrors('closes_on');
+        $this->put('/admin/tahun-ajaran/'.$this->year->id, ['registration_open' => 1, 'opens_on' => '2027-03-01', 'closes_on' => '2027-06-30'])->assertSessionDoesntHaveErrors();
+        $this->assertSame('2027-06-30', $this->year->fresh()->closes_on->toDateString());
+    }
+
+    public function test_activating_new_year_closes_previous_and_old_applicant_can_still_login(): void
+    {
+        $old = $this->applicant();
+        $new = AcademicYear::create(['name' => '2028/2029', 'registration_open' => true]);
+        $new->activate();
+
+        $this->assertFalse($this->year->fresh()->registration_open);
+        $this->assertFalse($this->year->fresh()->is_active);
+        $this->assertSame($new->id, AcademicYear::active()->id);
+
+        $this->post('/masuk', ['login' => '081234567890', 'password' => 'rahasia1'])->assertRedirect();
+        $this->assertAuthenticatedAs($old->fresh(), 'applicant');
+    }
+
+    public function test_facility_crud_with_photo_upload(): void
+    {
+        $this->actingAs($this->admin(), 'web');
+        $this->post('/admin/fasilitas', ['name' => 'Lab Komputer'])->assertSessionHasErrors('image');
+        $this->post('/admin/fasilitas', ['name' => 'Lab Komputer', 'description' => '30 unit', 'is_active' => 1, 'image' => UploadedFile::fake()->image('lab.png', 800, 600)])
+            ->assertRedirect('/admin/fasilitas');
+        $f = \App\Models\Facility::firstOrFail();
+        $this->assertFileExists(public_path($f->image));
+        $this->get('/')->assertSee('Lab Komputer')->assertSee('Fasilitas Sekolah');
+
+        $oldPath = $f->image;
+        $this->put('/admin/fasilitas/'.$f->id, ['name' => 'Lab TKJ', 'image' => UploadedFile::fake()->image('b.jpg')])->assertRedirect();
+        $this->assertFileDoesNotExist(public_path($oldPath));
+        $f->refresh();
+        $this->assertSame('Lab TKJ', $f->name);
+
+        $path = $f->image;
+        $this->delete('/admin/fasilitas/'.$f->id)->assertRedirect();
+        $this->assertFileDoesNotExist(public_path($path));
+        $this->get('/')->assertDontSee('Fasilitas Sekolah');
+    }
+
+    public function test_major_photo_upload_rejects_non_image(): void
+    {
+        $this->actingAs($this->admin(), 'web');
+        $this->post('/admin/jurusan', ['code' => 'X', 'name' => 'Jurusan X', 'image' => UploadedFile::fake()->create('a.php', 5, 'text/plain')])->assertSessionHasErrors('image');
+        $this->post('/admin/jurusan', ['code' => 'X', 'name' => 'Jurusan X', 'image' => UploadedFile::fake()->image('j.jpg')])->assertRedirect('/admin/jurusan');
+        $m = Major::where('code', 'X')->firstOrFail();
+        $this->assertStringStartsWith('uploads/jurusan/', $m->image);
+        @unlink(public_path($m->image));
+    }
 }

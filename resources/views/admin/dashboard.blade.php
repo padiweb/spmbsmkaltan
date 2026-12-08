@@ -7,8 +7,10 @@
 <form class="mb-5 flex items-center gap-2 text-sm">
     <label class="text-slate-500">Tahun ajaran</label>
     <select name="tahun" class="field !w-auto" onchange="this.form.submit()">@foreach ($years as $y)<option value="{{ $y->id }}" @selected($y->id === $year->id)>{{ $y->name }}{{ $y->is_active ? ' (aktif)' : '' }}</option>@endforeach</select>
-    <span @class(['badge', 'bg-emerald-100 text-emerald-800' => $year->registration_open, 'bg-red-100 text-red-700' => ! $year->registration_open])>{{ $year->registration_open ? 'Pendaftaran dibuka' : 'Pendaftaran ditutup' }}</span>
+    @php $st = $year->registrationStatus(); @endphp
+    <span @class(['badge', 'bg-emerald-100 text-emerald-800' => $st === 'open', 'bg-amber-100 text-amber-800' => $st === 'scheduled', 'bg-red-100 text-red-700' => in_array($st, ['closed', 'ended'])])>{{ ['open' => 'Pendaftaran dibuka', 'scheduled' => 'Pendaftaran dijadwalkan', 'ended' => 'Pendaftaran berakhir', 'closed' => 'Pendaftaran ditutup'][$st] }}</span>
 </form>
+@if ($hint)<div class="mb-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><x-icon name="info" class="mt-0.5 h-5 w-5 shrink-0" /><div>{{ $hint }} <a href="{{ route('admin.years.index') }}" class="font-semibold underline">Buka menu</a></div></div>@endif
 <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
     @foreach ([['Total akun', $total, 'text-slate-800'], ['Belum isi formulir', $draft, 'text-slate-500'], ['Menunggu verifikasi', $submitted, 'text-amber-600'], ['Terverifikasi', $verified, 'text-emerald-600']] as [$t, $n, $c])
         <div class="card"><p class="text-sm text-slate-500">{{ $t }}</p><p class="mt-1 text-3xl font-extrabold {{ $c }}">{{ $n }}</p></div>
