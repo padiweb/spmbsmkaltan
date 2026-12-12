@@ -8,6 +8,7 @@
     @else <span class="badge bg-emerald-100 text-emerald-800">Tahun ajaran aktif</span> @endunless
     <form method="POST" action="{{ route('admin.years.destroy', $year) }}" class="ml-auto" onsubmit="return confirm('Hapus tahun ajaran ini?')">@csrf @method('DELETE')<button class="btn btn-light text-red-600">Hapus</button></form>
 </div>
+@include('admin.years._tabs', ['active' => 'waves'])
 @php $st = $year->registrationStatus(); @endphp
 <form method="POST" action="{{ route('admin.years.update', $year) }}" class="card mb-5">
     @csrf @method('PUT')
@@ -35,8 +36,8 @@
     $feeRow = fn ($i, $f = []) => ['i' => $i, 'label' => $f['label'] ?? '', 'amount' => $f['amount'] ?? ''];
 @endphp
 
-<h2 class="mb-3 text-lg font-bold">Gelombang pendaftaran</h2>
-<p class="mb-4 text-sm text-slate-500">Gelombang aktif ditentukan otomatis dari tanggal hari ini. Nominal kosong = <b>GRATIS</b>. Total dihitung otomatis.</p>
+<h2 class="mb-1 text-lg font-bold">Gelombang pendaftaran</h2>
+<p class="mb-4 text-sm text-slate-500">Gelombang aktif ditentukan otomatis dari tanggal hari ini. Nominal kosong = <b>GRATIS</b>. Total dihitung otomatis. Aturan siapa masuk ke gelombang mana (FIKS, CADANGAN, voucher) diatur di tab <a href="{{ route('admin.years.options', $year) }}" class="font-semibold text-brand-700 underline">Pilihan pendaftaran</a>.</p>
 
 <div class="space-y-5">
 @foreach ($year->waves as $w)
@@ -59,28 +60,4 @@
 </form>
 </div>
 
-<hr class="my-10 border-slate-200">
-<h2 class="mb-1 text-lg font-bold">Pilihan pendaftaran</h2>
-<p class="mb-4 text-sm text-slate-500">Yang dipilih calon siswa di formulir (mis. FIKS, CADANGAN). Atur ke gelombang mana mereka masuk, potongan/voucher/beasiswa — strategi tiap tahun cukup diubah di sini. Pilihan ikut tersalin saat membuat tahun ajaran baru.</p>
-<div class="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-slate-700"><b>Contoh pengaturan</b><ul class="mt-1 list-disc space-y-1 pl-5"><li>FIKS masuk Gelombang Khusus / gelombang sebelumnya, CADANGAN masuk gelombang saat mendaftar: FIKS = <i>Selalu gelombang pertama</i> atau <i>Gelombang sebelum yang berjalan</i>, CADANGAN = <i>Gelombang saat mendaftar</i>.</li><li>FIKS dapat potongan, CADANGAN tidak: keduanya <i>Gelombang saat mendaftar</i>, potongan hanya diisi pada FIKS.</li><li>Voucher berbatas waktu: isi kode voucher dan <i>Berlaku sampai</i>.</li></ul></div>
-<div class="space-y-5">
-@foreach ($year->options as $o)
-    <form method="POST" action="{{ route('admin.options.update', $o) }}" class="card">
-        @csrf @method('PUT')
-        <p class="mb-3 text-xs text-slate-400">Kode internal: <code>{{ $o->code }}</code></p>
-        @include('admin.years._option_fields', ['o' => $o])
-        <div class="mt-4 flex gap-2">
-            <button class="btn btn-primary">Simpan</button>
-            <button type="submit" form="del-opt-{{ $o->id }}" class="btn btn-light text-red-600" onclick="return confirm('Hapus pilihan ini?')">Hapus</button>
-        </div>
-    </form>
-    <form id="del-opt-{{ $o->id }}" method="POST" action="{{ route('admin.options.destroy', $o) }}" class="hidden">@csrf @method('DELETE')</form>
-@endforeach
-<form method="POST" action="{{ route('admin.options.store', $year) }}" class="card border-dashed">
-    @csrf
-    <h3 class="mb-3 font-bold">+ Tambah pilihan pendaftaran</h3>
-    @include('admin.years._option_fields', ['o' => null])
-    <button class="btn btn-dark mt-4">Tambah pilihan</button>
-</form>
-</div>
 @endsection

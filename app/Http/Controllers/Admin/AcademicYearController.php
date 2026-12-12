@@ -62,6 +62,16 @@ class AcademicYearController extends Controller
         ]);
     }
 
+    public function options(AcademicYear $year)
+    {
+        $year->load('waves', 'options');
+
+        return view('admin.years.options', [
+            'year' => $year,
+            'scholarships' => \App\Models\Scholarship::orderBy('sort')->get(),
+        ]);
+    }
+
     public function update(Request $request, AcademicYear $year)
     {
         $data = $request->validate([

@@ -60,6 +60,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/tahun-ajaran', [Admin\AcademicYearController::class, 'index'])->name('years.index');
             Route::post('/tahun-ajaran', [Admin\AcademicYearController::class, 'store'])->name('years.store');
             Route::get('/tahun-ajaran/{year}', [Admin\AcademicYearController::class, 'show'])->name('years.show');
+            Route::get('/tahun-ajaran/{year}/pilihan', [Admin\AcademicYearController::class, 'options'])->name('years.options');
             Route::put('/tahun-ajaran/{year}', [Admin\AcademicYearController::class, 'update'])->name('years.update');
             Route::post('/tahun-ajaran/{year}/aktifkan', [Admin\AcademicYearController::class, 'activate'])->name('years.activate');
             Route::delete('/tahun-ajaran/{year}', [Admin\AcademicYearController::class, 'destroy'])->name('years.destroy');
