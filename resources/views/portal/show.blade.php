@@ -44,7 +44,7 @@
         <div class="card border-amber-300 bg-amber-50">
             <h2 class="flex items-center gap-2 text-lg font-bold text-amber-800"><x-icon name="clock" class="h-6 w-6" /> MENUNGGU VERIFIKASI</h2>
             <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-amber-900">
-                <li>Segera serahkan <b>Ijazah SD/MI atau SKL SMP/MTs asli</b> ke {{ Setting::get('school_name') }} untuk diverifikasi.</li>
+                <li>Segera serahkan <b>Ijazah SD atau Akta Kelahiran asli</b> ke {{ Setting::get('school_name') }} untuk diverifikasi.</li>
                 <li>Cetak atau simpan bukti pendaftaran sementara di bawah ini.</li>
             </ul>
             <a href="{{ route('portal.proof') }}" target="_blank" class="btn btn-dark mt-3">Cetak Bukti Sementara</a>

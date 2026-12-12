@@ -14,7 +14,7 @@ class Applicant extends Authenticatable
     public const VERIFIED = 'verified';
 
     public const CHECKLIST = [
-        'skl' => 'Ijazah SD/MI atau SKL SMP/MTs asli',
+        'skl' => 'Ijazah SD atau Akta Kelahiran asli',
         'foto' => 'Pas foto',
         'kk' => 'Fotokopi Kartu Keluarga',
         'akte' => 'Fotokopi Akte Kelahiran',

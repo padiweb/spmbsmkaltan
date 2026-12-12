@@ -23,11 +23,11 @@ class Setting extends Model
         'contact_phone' => '082242362853',
         'school_city' => 'Sragen',
         'committee_head' => '',
-        'proof_notes' => "Bukti pendaftaran ini wajib dibawa saat penyerahan berkas dan daftar ulang.\nSerahkan Ijazah SD/MI atau SKL SMP/MTs asli beserta fotokopi KK dan Akte Kelahiran ke panitia.\nPendaftaran dinyatakan sah setelah berkas diverifikasi oleh panitia SPMB.\nPindai kode QR untuk memeriksa keaslian dokumen ini.",
+        'proof_notes' => "Bukti pendaftaran ini wajib dibawa saat penyerahan berkas dan daftar ulang.\nSerahkan Ijazah SD atau Akta Kelahiran asli beserta fotokopi KK ke panitia.\nPendaftaran dinyatakan sah setelah berkas diverifikasi oleh panitia SPMB.\nPindai kode QR untuk memeriksa keaslian dokumen ini.",
         'hero_title' => 'Wujudkan Masa Depan Gemilang',
         'hero_text' => 'Bergabunglah dengan SMK Alhikmah Tanon dan raih peluang karir internasional di Jepang, bekerja di perusahaan nasional, melanjutkan kuliah, atau membangun usaha sendiri.',
-        'requirements' => "Mengisi formulir pendaftaran online\nUpload pas foto & Ijazah SD/MI atau SKL SMP/MTs\nMenyerahkan Ijazah/SKL asli ke sekolah saat verifikasi",
-        'steps' => "Buat akun & login\nIsi biodata lengkap\nUpload berkas\nCetak bukti & tunggu verifikasi\nSerahkan ijazah asli ke sekolah",
+        'requirements' => "Mengisi formulir pendaftaran online\nUpload pas foto & Ijazah SD/MI atau SKL SMP/MTs\nMenyerahkan Ijazah SD atau Akta Kelahiran asli ke sekolah saat verifikasi",
+        'steps' => "Buat akun & login\nIsi biodata lengkap\nUpload berkas\nCetak bukti & tunggu verifikasi\nSerahkan ijazah SD atau akta kelahiran asli ke sekolah",
         'payment_note' => 'Pembayaran dilakukan ketika sudah masuk semester pertama dan dapat dicicil.',
         'closing_note' => 'Pendaftaran dapat ditutup sewaktu-waktu apabila kuota terpenuhi.',
         'jp_title' => 'Program Bahasa Jepang — Lulus Siap Kerja di Jepang',
@@ -37,7 +37,7 @@ class Setting extends Model
         'alumni_business' => '5',
         'wa_enabled' => '1',
         'wa_notify_register' => "Halo {nama},\n\nAkun pendaftaran {sekolah} berhasil dibuat, tetapi pendaftaran BELUM selesai.\nNo. Pendaftaran: {no_daftar}\nUsername: {telepon}\n\nSilakan login di {url} lalu lengkapi formulir dan klik Kirim agar pendaftaran Anda tercatat.",
-        'wa_notify_submit' => "Terima kasih {nama},\nData pendaftaran Anda telah kami terima.\nNo. Pendaftaran: {no_daftar}\nStatus: *{seleksi}*\nJalur: *{gelombang}*\n\nMohon segera menyerahkan ijazah asli ke {sekolah} untuk verifikasi.",
+        'wa_notify_submit' => "Terima kasih {nama},\nData pendaftaran Anda telah kami terima.\nNo. Pendaftaran: {no_daftar}\nStatus: *{seleksi}*\nJalur: *{gelombang}*\n\nMohon segera menyerahkan ijazah SD atau akta kelahiran asli ke {sekolah} untuk verifikasi.",
         'wa_notify_verified' => "Selamat {nama}, pendaftaran Anda (No. {no_daftar}) di {sekolah} telah *DIVERIFIKASI*. Silakan cetak bukti pendaftaran di {url}.",
     ];
 
