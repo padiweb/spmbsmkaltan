@@ -104,6 +104,7 @@ class SpmbTest extends TestCase
 
     public function test_submit_assigns_wave_from_server_date_and_stores_files_privately(): void
     {
+        $this->option('fiks')->update(['wave_rule' => 'current']);
         $a = $this->applicant();
         $this->actingAs($a, 'applicant')->post('/portal', $this->formData(['wave_id' => 999, 'status' => 'verified']))->assertRedirect('/portal');
 
@@ -119,6 +120,7 @@ class SpmbTest extends TestCase
     {
         $this->travelTo(now()->setDate(2027, 2, 10)->setYear(2028)); // di luar semua gelombang? Gel. 3 terbuka tanpa akhir
         $this->year->waves()->whereNull('ends_on')->update(['ends_on' => '2027-06-30']);
+        $this->option('fiks')->update(['wave_rule' => 'current']);
         $a = $this->applicant();
 
         $this->actingAs($a, 'applicant')->post('/portal', $this->formData())->assertSessionHasErrors('selection');
@@ -305,6 +307,58 @@ class SpmbTest extends TestCase
         $this->assertSame((int) round($a->wave->totalFee() * 0.10), $a->discount_amount);
         $this->assertSame($a->wave->totalFee() - $a->discount_amount, $a->feeAfterDiscount());
         $this->assertSame($this->option('cadangan')->id, $a->registration_option_id);
+    }
+
+    public function test_wave_rules_previous_specific_cheapest_and_default_fiks_vs_cadangan(): void
+    {
+        // bawaan: FIKS -> gelombang pertama (Khusus), CADANGAN -> gelombang saat mendaftar (Gelombang 2)
+        $this->assertSame('Gelombang Khusus', $this->option('fiks')->resolveWave()->name);
+        $current = $this->year->waveOn();
+        $this->assertSame($current->id, $this->option('cadangan')->resolveWave()->id);
+
+        $fiks = $this->option('fiks');
+        $fiks->update(['wave_rule' => 'previous']);
+        $before = $this->year->waves()->where('starts_on', '<', $current->starts_on)->reorder('starts_on', 'desc')->first();
+        $this->assertSame($before->id, $fiks->fresh()->resolveWave()->id);
+
+        $fiks->update(['wave_rule' => 'cheapest']);
+        $min = $this->year->waves()->get()->min(fn ($w) => $w->totalFee());
+        $this->assertSame($min, $fiks->fresh()->resolveWave()->totalFee());
+
+        $target = $this->year->waves()->where('name', '!=', $current->name)->orderByDesc('starts_on')->first();
+        $fiks->update(['wave_rule' => 'specific', 'wave_id' => $target->id]);
+        $this->assertSame($target->id, $fiks->fresh()->resolveWave()->id);
+    }
+
+    public function test_fiks_gets_discount_in_current_wave_but_cadangan_does_not(): void
+    {
+        $this->option('fiks')->update(['wave_rule' => 'current', 'discount_type' => 'amount', 'discount_value' => 100000]);
+        $this->option('cadangan')->update(['wave_rule' => 'current', 'discount_type' => 'none']);
+        $a = $this->applicant();
+        $b = $this->applicant(['phone' => '6281234567891']);
+        $this->actingAs($a, 'applicant')->post('/portal', $this->formData(['selection' => 'fiks']))->assertRedirect('/portal');
+        $this->actingAs($b, 'applicant')->post('/portal', $this->formData(['selection' => 'cadangan']))->assertRedirect('/portal');
+        $this->assertSame(100000, $a->fresh()->discount_amount);
+        $this->assertSame(0, $b->fresh()->discount_amount);
+        $this->assertSame($a->fresh()->wave_id, $b->fresh()->wave_id);
+    }
+
+    public function test_option_outside_its_validity_window_is_hidden_and_rejected(): void
+    {
+        $this->option('cadangan')->update(['closes_on' => now()->subDay()->toDateString()]);
+        $this->actingAs($this->applicant(), 'applicant')->post('/portal', $this->formData(['selection' => 'cadangan']))->assertSessionHasErrors('selection');
+        $this->option('cadangan')->update(['closes_on' => now()->addDay()->toDateString()]);
+        $this->assertTrue($this->option('cadangan')->isAvailable());
+    }
+
+    public function test_admin_specific_wave_rule_needs_a_wave_of_this_year(): void
+    {
+        $this->actingAs($this->adminUser());
+        $base = ['label' => 'Jalur X', 'wave_rule' => 'specific', 'discount_type' => 'none', 'is_active' => '1'];
+        $this->post("/admin/tahun-ajaran/{$this->year->id}/pilihan", $base)->assertSessionHasErrors('wave_id');
+        $wave = $this->year->waves()->first();
+        $this->post("/admin/tahun-ajaran/{$this->year->id}/pilihan", $base + ['wave_id' => $wave->id, 'opens_on' => '2027-01-01', 'closes_on' => '2027-02-01'])->assertSessionHasNoErrors();
+        $this->assertSame($wave->id, $this->option('jalur-x')->wave_id);
     }
 
     public function test_voucher_option_requires_correct_code_and_gives_amount_discount(): void

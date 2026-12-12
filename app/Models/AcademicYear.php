@@ -103,15 +103,24 @@ class AcademicYear extends Model
             return;
         }
         $this->options()->createMany([
-            ['code' => 'fiks', 'label' => 'FIKS', 'description' => 'Yakin mendaftar — langsung masuk gelombang yang sedang berjalan.', 'wave_rule' => 'current', 'sort' => 1],
-            ['code' => 'cadangan', 'label' => 'CADANGAN', 'description' => 'Data tersimpan; gelombang ditetapkan panitia saat konfirmasi.', 'wave_rule' => 'none', 'sort' => 2],
+            ['code' => 'fiks', 'label' => 'FIKS', 'description' => 'Yakin mendaftar — biaya dikunci di gelombang awal (Khusus).', 'wave_rule' => 'first', 'sort' => 1],
+            ['code' => 'cadangan', 'label' => 'CADANGAN', 'description' => 'Belum yakin — masuk gelombang yang sedang berjalan saat Anda mendaftar.', 'wave_rule' => 'current_optional', 'sort' => 2],
         ]);
     }
 
-    public function copyOptionsFrom(self $source): void
+    public function copyOptionsFrom(self $source, int $yearShift = 1): void
     {
         foreach ($source->options as $o) {
-            $this->options()->create($o->only(['code', 'label', 'description', 'wave_rule', 'discount_type', 'discount_value', 'scholarship_id', 'voucher_code', 'is_active', 'sort']));
+            $data = $o->only(['code', 'label', 'description', 'wave_rule', 'discount_type', 'discount_value', 'scholarship_id', 'voucher_code', 'is_active', 'sort']);
+            if ($o->wave_rule === 'specific') {
+                // gelombang tertentu dicari lagi berdasarkan nama di tahun baru; bila tidak ada, jadi manual
+                $target = $o->wave_id ? $this->waves()->where('name', $o->wave?->name)->first() : null;
+                $data['wave_id'] = $target?->id;
+                $data['wave_rule'] = $target ? 'specific' : 'none';
+            }
+            $data['opens_on'] = $o->opens_on?->copy()->addYears($yearShift);
+            $data['closes_on'] = $o->closes_on?->copy()->addYears($yearShift);
+            $this->options()->create($data);
         }
     }
 

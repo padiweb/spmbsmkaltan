@@ -33,7 +33,7 @@ class PortalController extends Controller
     /** Pilihan pendaftaran aktif + gelombang & biaya yang akan didapat pendaftar (dihitung server, hanya untuk tampilan). */
     private function choices($year)
     {
-        return $year->options()->where('is_active', true)->with('scholarship')->get()->map(function ($o) {
+        return $year->options()->available()->with('scholarship')->get()->map(function ($o) {
             $wave = $o->resolveWave();
 
             return (object) [
@@ -54,7 +54,7 @@ class PortalController extends Controller
         }
         abort_unless($year->acceptsRegistration(), 403, 'Pendaftaran sedang ditutup.');
 
-        $options = $year->options()->where('is_active', true)->get()->keyBy('code');
+        $options = $year->options()->available()->get()->keyBy('code');
         // Nomor orang tua opsional: kosong atau "-" = tidak diisi; selain itu harus nomor valid.
         $rawParentPhone = trim((string) $request->input('parent_phone'));
         $parentPhone = preg_match('/^[-–—]*$/u', $rawParentPhone) ? null : Phone::normalize($rawParentPhone);

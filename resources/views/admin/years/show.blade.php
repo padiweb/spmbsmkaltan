@@ -62,6 +62,7 @@
 <hr class="my-10 border-slate-200">
 <h2 class="mb-1 text-lg font-bold">Pilihan pendaftaran</h2>
 <p class="mb-4 text-sm text-slate-500">Yang dipilih calon siswa di formulir (mis. FIKS, CADANGAN). Atur ke gelombang mana mereka masuk, potongan/voucher/beasiswa — strategi tiap tahun cukup diubah di sini. Pilihan ikut tersalin saat membuat tahun ajaran baru.</p>
+<div class="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-slate-700"><b>Contoh pengaturan</b><ul class="mt-1 list-disc space-y-1 pl-5"><li>FIKS masuk Gelombang Khusus / gelombang sebelumnya, CADANGAN masuk gelombang saat mendaftar: FIKS = <i>Selalu gelombang pertama</i> atau <i>Gelombang sebelum yang berjalan</i>, CADANGAN = <i>Gelombang saat mendaftar</i>.</li><li>FIKS dapat potongan, CADANGAN tidak: keduanya <i>Gelombang saat mendaftar</i>, potongan hanya diisi pada FIKS.</li><li>Voucher berbatas waktu: isi kode voucher dan <i>Berlaku sampai</i>.</li></ul></div>
 <div class="space-y-5">
 @foreach ($year->options as $o)
     <form method="POST" action="{{ route('admin.options.update', $o) }}" class="card">

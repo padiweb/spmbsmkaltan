@@ -11,9 +11,12 @@ use Illuminate\Validation\Rule;
 
 class RegistrationOptionController extends Controller
 {
-    private function rules(): array
+    private function rules(int $yearId): array
     {
         return [
+            'wave_id' => ['nullable', Rule::exists('waves', 'id')->where('academic_year_id', $yearId)],
+            'opens_on' => ['nullable', 'date'],
+            'closes_on' => ['nullable', 'date', 'after_or_equal:opens_on'],
             'label' => ['required', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:300'],
             'wave_rule' => ['required', Rule::in(array_keys(RegistrationOption::WAVE_RULES))],
@@ -25,9 +28,13 @@ class RegistrationOptionController extends Controller
         ];
     }
 
-    private function clean(Request $r): array
+    private function clean(Request $r, int $yearId): array
     {
-        $d = $r->validate($this->rules(), ['voucher_code.regex' => 'Kode voucher hanya huruf, angka, - dan _.']);
+        $d = $r->validate($this->rules($yearId), ['voucher_code.regex' => 'Kode voucher hanya huruf, angka, - dan _.', 'closes_on.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal mulai.', 'wave_id.exists' => 'Gelombang tidak ditemukan di tahun ajaran ini.']);
+        if ($d['wave_rule'] === 'specific' && empty($d['wave_id'])) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['wave_id' => 'Pilih gelombang tujuan untuk aturan "Gelombang tertentu".']);
+        }
+        $d['wave_id'] = $d['wave_rule'] === 'specific' ? $d['wave_id'] : null;
         $value = (int) preg_replace('/\D+/', '', (string) ($d['discount_value'] ?? ''));
         if ($d['discount_type'] === 'percent') {
             $value = min(100, $value);
@@ -42,7 +49,7 @@ class RegistrationOptionController extends Controller
 
     public function store(Request $request, AcademicYear $year)
     {
-        $data = $this->clean($request);
+        $data = $this->clean($request, $year->id);
         $base = Str::slug($data['label']) ?: 'opsi';
         $code = $base;
         for ($i = 2; $year->options()->where('code', $code)->exists(); $i++) {
@@ -55,7 +62,7 @@ class RegistrationOptionController extends Controller
 
     public function update(Request $request, RegistrationOption $option)
     {
-        $option->update($this->clean($request)); // code tidak berubah (dipakai data pendaftar)
+        $option->update($this->clean($request, $option->academic_year_id)); // code tidak berubah (dipakai data pendaftar)
 
         return back()->with('ok', 'Pilihan pendaftaran disimpan.');
     }

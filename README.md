@@ -11,8 +11,9 @@ Sistem penerimaan peserta didik baru. **Tidak ada yang perlu diubah di kode seti
 Jurusan (dengan foto), **fasilitas (dengan foto)**, beasiswa, teks beranda, kontak, catatan bukti pendaftaran, dan template WhatsApp juga diubah dari panel admin. Foto yang diunggah disimpan di `public/uploads/` (tidak ikut git) — cadangkan folder ini bersama database.
 
 ### Strategi pendaftaran (tanpa ubah kode)
-Di **Tahun Ajaran & Gelombang → Pilihan pendaftaran** admin mengatur apa saja yang bisa dipilih calon siswa (bawaan: FIKS & CADANGAN):
-- **Masuk gelombang mana** saat mendaftar: gelombang berjalan (wajib / jika ada), selalu gelombang pertama, atau ditetapkan panitia nanti.
+Di **Tahun Ajaran & Gelombang → Pilihan pendaftaran** admin mengatur apa saja yang bisa dipilih calon siswa (bawaan: FIKS masuk Gelombang Khusus/pertama, CADANGAN masuk gelombang saat mendaftar):
+- **Masuk gelombang mana** saat mendaftar: gelombang saat mendaftar (wajib / jika ada), gelombang sebelum yang berjalan, selalu gelombang pertama, gelombang termurah, gelombang tertentu yang dipilih admin, atau ditetapkan panitia nanti.
+- **Masa berlaku** pilihan (mulai/sampai tanggal) — mis. voucher yang hanya berlaku sampai tanggal tertentu.
 - **Potongan** nominal (Rp) atau persen, **beasiswa** terkait, dan **kode voucher** opsional.
 - Pilihan ikut tersalin ke tahun ajaran baru. Panitia tetap bisa mengubah gelombang/potongan per pendaftar.
 
@@ -81,4 +82,4 @@ Password siswa lama tetap berlaku (hash dipakai apa adanya). Berkas disalin ke p
 - Ekspor CSV menetralkan formula Excel.
 
 ## Tes
-`php artisan test` (39 tes: alur pendaftaran, hak akses, berkas privat, tahun ajaran, impor data lama, dll.)
+`php artisan test` (43 tes: alur pendaftaran, hak akses, berkas privat, tahun ajaran, impor data lama, dll.)

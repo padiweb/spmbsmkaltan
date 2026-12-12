@@ -38,7 +38,7 @@ class AcademicYearController extends Controller
                 $src = AcademicYear::findOrFail($data['copy_from']);
                 $shift = (int) substr($year->name, 0, 4) - (int) substr($src->name, 0, 4);
                 $year->copyWavesFrom($src, $shift);
-                $year->copyOptionsFrom($src);
+                $year->copyOptionsFrom($src, $shift);
             }
             $year->seedDefaultOptions();
             if (! empty($data['activate'])) {
