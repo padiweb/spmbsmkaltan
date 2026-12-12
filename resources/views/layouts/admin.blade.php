@@ -2,45 +2,71 @@
 @section('title', trim($__env->yieldContent('page')).' — Admin SPMB')
 @section('body')
 @php
-    $nav = [
-        ['admin.dashboard', 'Dashboard', false],
-        ['admin.applicants.index', 'Pendaftar', false],
-        ['admin.checkin', 'Daftar Ulang (Scan QR)', false],
-        ['admin.broadcasts.index', 'Siaran WhatsApp', false],
-        ['admin.years.index', 'Tahun Ajaran & Gelombang', true],
-        ['admin.majors.index', 'Jurusan', true],
-        ['admin.facilities.index', 'Fasilitas', true],
-        ['admin.scholarships.index', 'Beasiswa', true],
-        ['admin.settings', 'Pengaturan Situs', true],
-        ['admin.users.index', 'Pengguna', true],
-        ['admin.account', 'Akun Saya', false],
-    ];
     $isAdmin = auth()->user()->isAdmin();
+    $groups = [
+        'Penerimaan' => [
+            ['admin.dashboard', 'Dashboard', 'home', false],
+            ['admin.applicants.index', 'Pendaftar', 'users', false],
+            ['admin.checkin', 'Daftar ulang', 'qr', false],
+            ['admin.broadcasts.index', 'Siaran WhatsApp', 'chat', false],
+        ],
+        'Data sekolah' => [
+            ['admin.years.index', 'Tahun ajaran & gelombang', 'calendar', true],
+            ['admin.majors.index', 'Jurusan', 'academic-cap', true],
+            ['admin.facilities.index', 'Fasilitas', 'photo', true],
+            ['admin.scholarships.index', 'Beasiswa', 'gift', true],
+        ],
+        'Sistem' => [
+            ['admin.settings', 'Pengaturan situs', 'cog', true],
+            ['admin.users.index', 'Pengguna', 'shield-check', true],
+            ['admin.account', 'Akun saya', 'user', false],
+        ],
+    ];
+    $user = auth()->user();
 @endphp
-<div class="min-h-screen md:flex" x-data="{ side: false }">
-    <aside class="no-print fixed inset-y-0 left-0 z-40 w-64 -translate-x-full overflow-y-auto bg-slate-900 p-4 text-slate-300 transition md:static md:translate-x-0" :class="side && '!translate-x-0'">
-        <div class="mb-6 flex items-center gap-3 px-2">
-            <img src="{{ asset('img/logosmk.png') }}" class="h-9 w-9 rounded bg-white p-0.5 object-contain" alt="">
-            <div><p class="text-sm font-bold text-white">Admin SPMB</p><p class="text-xs text-slate-400">{{ auth()->user()->name }}</p></div>
+<div class="admin-shell min-h-screen bg-[#f4f5f8]" x-data="{ side: false }" @keydown.escape.window="side = false">
+    <div x-show="side" x-cloak x-transition.opacity class="no-print fixed inset-0 z-30 bg-slate-900/50 md:hidden" @click="side = false"></div>
+
+    <aside class="no-print fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-brand-800 text-blue-100/80 transition-transform duration-200 md:translate-x-0" :class="side && '!translate-x-0'">
+        <div class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
+            <img src="{{ asset('img/logosmk.png') }}" class="h-8 w-8 object-contain" alt="">
+            <div class="leading-tight"><p class="text-sm font-bold text-white">SPMB Alhikmah</p><p class="text-xs text-blue-200/60">Panel panitia</p></div>
         </div>
-        <nav class="space-y-1 text-sm">
-            @foreach ($nav as [$route, $label, $adminOnly])
-                @continue($adminOnly && ! $isAdmin)
-                <a href="{{ route($route) }}" @class(['block rounded-lg px-3 py-2 hover:bg-slate-800', 'bg-brand-700 text-white' => request()->routeIs(preg_replace('/\.(index)$/', '.*', $route))])>{{ $label }}</a>
+        <nav class="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4 text-sm">
+            @foreach ($groups as $title => $items)
+                @php $items = array_filter($items, fn ($i) => $isAdmin || ! $i[3]); @endphp
+                @continue(! $items)
+                <div>
+                    <p class="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-blue-200/45">{{ $title }}</p>
+                    @foreach ($items as [$route, $label, $icon])
+                        @php $on = request()->routeIs(preg_replace('/\.(index)$/', '.*', $route)); @endphp
+                        <a href="{{ route($route) }}" @class(['relative flex items-center gap-3 rounded-md px-3 py-2 transition', 'bg-white/10 font-semibold text-white' => $on, 'hover:bg-white/5 hover:text-white' => ! $on])>
+                            @if ($on)<span class="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-accent"></span>@endif
+                            <x-icon :name="$icon" class="h-[18px] w-[18px] shrink-0 {{ $on ? 'text-accent' : 'text-blue-200/60' }}" />{{ $label }}
+                        </a>
+                    @endforeach
+                </div>
             @endforeach
         </nav>
-        <div class="mt-6 border-t border-slate-800 pt-4 text-sm">
-            <a href="{{ route('home') }}" target="_blank" class="block rounded-lg px-3 py-2 hover:bg-slate-800"><span class="inline-flex items-center gap-1.5">Lihat situs <x-icon name="external" class="h-4 w-4" /></span></a>
-            <form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="w-full rounded-lg px-3 py-2 text-left text-red-300 hover:bg-slate-800">Keluar</button></form>
+        <div class="shrink-0 border-t border-white/10 p-3 text-sm">
+            <div class="mb-2 flex items-center gap-3 px-2 py-1.5">
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-bold text-white">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                <div class="min-w-0 leading-tight"><p class="truncate text-sm font-semibold text-white">{{ $user->name }}</p><p class="text-xs text-blue-200/55">{{ $isAdmin ? 'Administrator' : 'Panitia' }}</p></div>
+            </div>
+            <div class="flex gap-2">
+                <a href="{{ route('home') }}" target="_blank" class="flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-2 hover:bg-white/5 hover:text-white"><x-icon name="external" class="h-4 w-4" />Situs</a>
+                <form method="POST" action="{{ route('admin.logout') }}" class="flex-1">@csrf<button class="flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 hover:bg-white/5 hover:text-white"><x-icon name="logout" class="h-4 w-4" />Keluar</button></form>
+            </div>
         </div>
     </aside>
-    <div class="min-w-0 flex-1">
-        <header class="no-print flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 md:hidden">
-            <button @click="side = !side" class="rounded p-1" aria-label="Menu"><svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-            <span class="font-bold">@yield('page')</span>
+
+    <div class="min-w-0 md:pl-64">
+        <header class="no-print sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 md:h-16 md:px-8">
+            <button @click="side = true" class="-ml-1 rounded-md p-2 text-slate-600 hover:bg-slate-100 md:hidden" aria-label="Buka menu"><x-icon name="bars" class="h-5 w-5" /></button>
+            <h1 class="truncate text-base font-bold text-slate-900 md:text-lg">@yield('page')</h1>
+            @hasSection('actions')<div class="ml-auto flex items-center gap-2">@yield('actions')</div>@endif
         </header>
         <main class="mx-auto max-w-6xl p-4 md:p-8">
-            <h1 class="mb-5 hidden text-2xl font-extrabold md:block">@yield('page')</h1>
             <x-flash />
             @yield('content')
         </main>

@@ -35,6 +35,21 @@
     .err { @apply mt-1 text-xs text-red-600; }
 }
 
+/* Tampilan panel admin: lebih datar dan rapat dibanding halaman publik */
+@layer components {
+    .admin-shell .card { @apply rounded-xl border-slate-200/80 p-5 shadow-none; }
+    .admin-shell h2 { @apply text-[15px] font-bold text-slate-900; }
+    .admin-shell .field { @apply rounded-md border-slate-300/90; }
+    .admin-shell .btn { @apply whitespace-nowrap rounded-md; }
+    .admin-shell .th { @apply whitespace-nowrap bg-slate-50 px-4 py-2.5 text-[11px] tracking-wider; }
+    .admin-shell .badge { @apply whitespace-nowrap; }
+    .admin-shell .td { @apply px-4 py-3; }
+    .admin-shell table { @apply border-collapse; }
+    .admin-shell tbody tr, .admin-shell tr + tr { @apply border-slate-100; }
+    .admin-shell .stat { @apply grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200/80 bg-slate-200/80 lg:grid-cols-4; }
+    .admin-shell .stat > div { @apply bg-white px-5 py-4; }
+}
+
 @media print {
     .no-print { display: none !important; }
 }
