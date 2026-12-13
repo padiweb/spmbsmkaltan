@@ -66,7 +66,7 @@
             <h1 class="truncate text-base font-bold text-slate-900 md:text-lg">@yield('page')</h1>
             @hasSection('actions')<div class="ml-auto flex items-center gap-2">@yield('actions')</div>@endif
         </header>
-        <main class="mx-auto max-w-6xl p-4 md:p-8">
+        <main class="w-full p-4 md:px-6 md:py-6 lg:px-8">
             <x-flash />
             @yield('content')
         </main>
