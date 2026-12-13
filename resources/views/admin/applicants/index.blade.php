@@ -16,7 +16,7 @@
 </form>
 <div class="card overflow-x-auto !p-0">
     <table class="w-full xl:min-w-[800px]">
-        <thead class="bg-slate-50"><tr><th class="th hidden xl:table-cell">No. Daftar</th><th class="th">Nama</th><th class="th hidden xl:table-cell">WhatsApp</th><th class="th hidden xl:table-cell">Jurusan</th><th class="th hidden xl:table-cell">Seleksi</th><th class="th hidden xl:table-cell">Gelombang</th><th class="th hidden xl:table-cell">Status</th><th class="th"></th></tr></thead>
+        <thead><tr><th class="th hidden xl:table-cell">No. Daftar</th><th class="th">Nama</th><th class="th hidden xl:table-cell">WhatsApp</th><th class="th hidden xl:table-cell">Jurusan</th><th class="th hidden xl:table-cell">Seleksi</th><th class="th hidden xl:table-cell">Gelombang</th><th class="th hidden xl:table-cell">Status</th><th class="th"></th></tr></thead>
         <tbody class="divide-y divide-slate-100">
         @forelse ($applicants as $a)
             <tr>
@@ -27,7 +27,7 @@
                 <td class="td hidden xl:table-cell">{{ $a->selectionLabel() }}</td>
                 <td class="td hidden xl:table-cell">{{ $a->wave?->name ?? '—' }}</td>
                 <td class="td hidden xl:table-cell"><span @class(['badge', 'bg-slate-100 text-slate-600' => $a->status === 'draft', 'bg-amber-100 text-amber-800' => $a->status === 'submitted', 'bg-emerald-100 text-emerald-800' => $a->status === 'verified'])>{{ $a->statusLabel() }}</span></td>
-                <td class="td text-right"><a href="{{ route('admin.applicants.show', $a) }}" class="btn btn-light !py-1.5">Detail</a></td>
+                <td class="td"><div class="row-actions"><a href="{{ route('admin.applicants.show', $a) }}" class="act">Detail</a></div></td>
             </tr>
         @empty
             <tr><td colspan="8" class="td py-8 text-center text-slate-400">Tidak ada data.</td></tr>

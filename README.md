@@ -82,4 +82,4 @@ Password siswa lama tetap berlaku (hash dipakai apa adanya). Berkas disalin ke p
 - Ekspor CSV menetralkan formula Excel.
 
 ## Tes
-`php artisan test` (43 tes: alur pendaftaran, hak akses, berkas privat, tahun ajaran, impor data lama, dll.)
+`php artisan test` (44 tes: alur pendaftaran, hak akses, berkas privat, tahun ajaran, impor data lama, dll.)

@@ -117,6 +117,20 @@ class RegistrationOption extends Model
         };
     }
 
+    /** Ringkasan singkat aturan gelombang untuk daftar di admin. */
+    public function ruleShort(): string
+    {
+        return match ($this->wave_rule) {
+            'current' => 'Gelombang saat mendaftar',
+            'current_optional' => 'Gelombang saat mendaftar',
+            'previous' => 'Gelombang sebelumnya',
+            'first' => 'Gelombang pertama',
+            'cheapest' => 'Gelombang termurah',
+            'specific' => $this->wave?->name ?? 'Gelombang tertentu (belum dipilih)',
+            default => 'Ditetapkan panitia',
+        };
+    }
+
     public function needsVoucher(): bool
     {
         return filled($this->voucher_code);

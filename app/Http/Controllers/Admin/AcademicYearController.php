@@ -59,6 +59,7 @@ class AcademicYearController extends Controller
             'year' => $year,
             'scholarships' => \App\Models\Scholarship::orderBy('sort')->get(),
             'notices' => $this->waveNotices($year),
+            'counts' => $year->applicants()->whereNotNull('wave_id')->selectRaw('wave_id, count(*) as n')->groupBy('wave_id')->pluck('n', 'wave_id'),
         ]);
     }
 
@@ -68,7 +69,7 @@ class AcademicYearController extends Controller
 
         return view('admin.years.options', [
             'year' => $year,
-            'scholarships' => \App\Models\Scholarship::orderBy('sort')->get(),
+            'counts' => $year->applicants()->whereNotNull('registration_option_id')->selectRaw('registration_option_id, count(*) as n')->groupBy('registration_option_id')->pluck('n', 'registration_option_id'),
         ]);
     }
 

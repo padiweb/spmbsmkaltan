@@ -39,11 +39,11 @@
 <div class="card mt-5 !p-0">
     <div class="flex items-center justify-between px-5 py-4"><h2>Pendaftar terbaru</h2><a href="{{ route('admin.applicants.index') }}" class="text-sm font-semibold text-brand-700 hover:underline">Lihat semua</a></div>
     <div class="overflow-x-auto"><table class="w-full">
-        <thead><tr><th class="th">Nama</th><th class="th">Jurusan</th><th class="th">Status</th><th class="th text-right">Masuk</th></tr></thead>
+        <thead><tr><th class="th">Nama</th><th class="th hidden sm:table-cell">Jurusan</th><th class="th">Status</th><th class="th hidden text-right md:table-cell">Masuk</th></tr></thead>
         <tbody class="divide-y divide-slate-100">
         @forelse ($latest as $a)
             @php $tone = ['draft' => 'bg-slate-100 text-slate-600', 'submitted' => 'bg-amber-50 text-amber-800', 'verified' => 'bg-emerald-50 text-emerald-800'][$a->status] ?? 'bg-slate-100 text-slate-600'; @endphp
-            <tr><td class="td"><a class="font-medium text-slate-900 hover:text-brand-700 hover:underline" href="{{ route('admin.applicants.show', $a) }}">{{ $a->name }}</a></td><td class="td">{{ $a->major?->code ?? '—' }}</td><td class="td"><span class="badge {{ $tone }}">{{ $a->statusLabel() }}</span></td><td class="td text-right text-slate-400">{{ $a->created_at->diffForHumans() }}</td></tr>
+            <tr><td class="td"><a class="font-medium text-slate-900 hover:text-brand-700 hover:underline" href="{{ route('admin.applicants.show', $a) }}">{{ $a->name }}</a><p class="sub sm:hidden">{{ $a->major?->code ?? '—' }} · {{ $a->created_at->diffForHumans() }}</p></td><td class="td hidden sm:table-cell">{{ $a->major?->code ?? '—' }}</td><td class="td"><span class="badge {{ $tone }}">{{ $a->statusLabel() }}</span></td><td class="td hidden text-right text-slate-400 md:table-cell">{{ $a->created_at->diffForHumans() }}</td></tr>
         @empty <tr><td class="td text-slate-400" colspan="4">Belum ada pendaftar.</td></tr> @endforelse
         </tbody>
     </table></div>

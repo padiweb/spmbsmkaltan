@@ -351,6 +351,21 @@ class SpmbTest extends TestCase
         $this->assertTrue($this->option('cadangan')->isAvailable());
     }
 
+    public function test_wave_and_option_pages_list_first_then_detail(): void
+    {
+        $this->actingAs($this->adminUser());
+        $wave = $this->year->waves()->first();
+        $o = $this->option('fiks');
+        $this->get("/admin/tahun-ajaran/{$this->year->id}")->assertOk()->assertSee($wave->name)->assertSee('Tambah gelombang');
+        $this->get("/admin/tahun-ajaran/{$this->year->id}/pilihan")->assertOk()->assertSee('FIKS')->assertSee('Tambah pilihan');
+        $this->get("/admin/tahun-ajaran/{$this->year->id}/gelombang/tambah")->assertOk();
+        $this->get("/admin/gelombang/{$wave->id}/ubah")->assertOk()->assertSee($wave->name);
+        $this->get("/admin/tahun-ajaran/{$this->year->id}/pilihan/tambah")->assertOk();
+        $this->get("/admin/pilihan/{$o->id}/ubah")->assertOk()->assertSee('FIKS');
+        $this->put("/admin/gelombang/{$wave->id}", ['name' => 'Gelombang Baru', 'starts_on' => $wave->starts_on->toDateString()])->assertRedirect("/admin/tahun-ajaran/{$this->year->id}");
+        $this->delete("/admin/pilihan/{$this->option('cadangan')->id}")->assertRedirect("/admin/tahun-ajaran/{$this->year->id}/pilihan");
+    }
+
     public function test_admin_specific_wave_rule_needs_a_wave_of_this_year(): void
     {
         $this->actingAs($this->adminUser());

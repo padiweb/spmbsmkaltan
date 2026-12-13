@@ -1,19 +1,13 @@
 @extends('layouts.admin')
-@section('page', 'Tahun Ajaran '.$year->name)
+@section('page', 'Gelombang')
+@section('actions')<a href="{{ route('admin.waves.create', $year) }}" class="btn btn-primary">+ Tambah gelombang</a>@endsection
 @section('content')
-<div class="mb-5 flex flex-wrap items-center gap-3">
-    <a href="{{ route('admin.years.index') }}" class="btn btn-light"><x-icon name="arrow-right" class="h-4 w-4 rotate-180" /> Semua tahun</a>
-    @unless ($year->is_active)
-        <form method="POST" action="{{ route('admin.years.activate', $year) }}">@csrf<button class="btn btn-primary">Jadikan aktif</button></form>
-    @else <span class="badge bg-emerald-100 text-emerald-800">Tahun ajaran aktif</span> @endunless
-    <form method="POST" action="{{ route('admin.years.destroy', $year) }}" class="ml-auto" onsubmit="return confirm('Hapus tahun ajaran ini?')">@csrf @method('DELETE')<button class="btn btn-light text-red-600">Hapus</button></form>
-</div>
 @include('admin.years._tabs', ['active' => 'waves'])
 @php $st = $year->registrationStatus(); @endphp
-<form method="POST" action="{{ route('admin.years.update', $year) }}" class="card mb-5">
+<form method="POST" action="{{ route('admin.years.update', $year) }}" class="card mb-4">
     @csrf @method('PUT')
     <div class="mb-3 flex flex-wrap items-center gap-3">
-        <h2 class="font-bold">Periode buka & tutup pendaftaran</h2>
+        <h2>Periode buka & tutup pendaftaran</h2>
         <span @class(['badge', 'bg-emerald-100 text-emerald-800' => $st === 'open', 'bg-amber-100 text-amber-800' => $st === 'scheduled', 'bg-slate-200 text-slate-700' => $st === 'ended', 'bg-red-100 text-red-700' => $st === 'closed'])>{{ ['open' => 'Sedang dibuka', 'scheduled' => 'Terjadwal', 'ended' => 'Sudah berakhir', 'closed' => 'Ditutup manual'][$st] }}</span>
     </div>
     <div class="grid gap-4 sm:grid-cols-3">
@@ -25,39 +19,37 @@
     <button class="btn btn-primary mt-3">Simpan periode</button>
 </form>
 @if ($notices)
-    <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        <p class="mb-1 flex items-center gap-2 font-bold"><x-icon name="info" class="h-5 w-5" /> Periksa jadwal gelombang</p>
-        <ul class="list-disc space-y-1 pl-6">@foreach ($notices as $n)<li>{{ $n }}</li>@endforeach</ul>
+    <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-[13px] text-amber-900">
+        <p class="mb-1 flex items-center gap-2 font-bold"><x-icon name="info" class="h-4 w-4" /> Periksa jadwal gelombang</p>
+        <ul class="list-disc space-y-1 pl-5">@foreach ($notices as $n)<li>{{ $n }}</li>@endforeach</ul>
     </div>
 @endif
 @error('year')<div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ $message }}</div>@enderror
 
-@php
-    $feeRow = fn ($i, $f = []) => ['i' => $i, 'label' => $f['label'] ?? '', 'amount' => $f['amount'] ?? ''];
-@endphp
-
-<h2 class="mb-1 text-lg font-bold">Gelombang pendaftaran</h2>
-<p class="mb-4 text-sm text-slate-500">Gelombang aktif ditentukan otomatis dari tanggal hari ini. Nominal kosong = <b>GRATIS</b>. Total dihitung otomatis. Aturan siapa masuk ke gelombang mana (FIKS, CADANGAN, voucher) diatur di tab <a href="{{ route('admin.years.options', $year) }}" class="font-semibold text-brand-700 underline">Pilihan pendaftaran</a>.</p>
-
-<div class="space-y-5">
-@foreach ($year->waves as $w)
-    <form method="POST" action="{{ route('admin.waves.update', $w) }}" class="card" x-data="{ fees: {{ \Illuminate\Support\Js::from(collect($w->fees)->map(fn ($f) => ['label' => $f['label'], 'amount' => $f['amount']])->values()) }} }">
-        @csrf @method('PUT')
-        @include('admin.years._wave_fields', ['w' => $w])
-        <div class="mt-4 flex gap-2">
-            <button class="btn btn-primary">Simpan</button>
-            <button type="submit" form="del-{{ $w->id }}" class="btn btn-light text-red-600" onclick="return confirm('Hapus gelombang ini?')">Hapus</button>
-        </div>
-    </form>
-    <form id="del-{{ $w->id }}" method="POST" action="{{ route('admin.waves.destroy', $w) }}" class="hidden">@csrf @method('DELETE')</form>
-@endforeach
-
-<form method="POST" action="{{ route('admin.waves.store', $year) }}" class="card border-dashed" x-data="{ fees: [{label: 'Pendaftaran siswa baru', amount: 100000}, {label: 'Daftar ulang', amount: ''}] }">
-    @csrf
-    <h3 class="mb-3 font-bold">+ Tambah gelombang</h3>
-    @include('admin.years._wave_fields', ['w' => null])
-    <button class="btn btn-dark mt-4">Tambah gelombang</button>
-</form>
+<div class="mb-2 flex items-end justify-between gap-3">
+    <h2>Daftar gelombang <span class="font-normal text-slate-400">· {{ $year->waves->count() }}</span></h2>
+    <p class="hidden text-xs text-slate-500 sm:block">Gelombang berjalan ditentukan otomatis dari tanggal hari ini. Aturan FIKS/CADANGAN ada di <a href="{{ route('admin.years.options', $year) }}" class="font-semibold text-brand-700 hover:underline">Pilihan pendaftaran</a>.</p>
 </div>
-
+<div class="card overflow-x-auto !p-0">
+    <table class="w-full">
+        <thead><tr><th class="th">Gelombang</th><th class="th hidden md:table-cell">Periode</th><th class="th hidden sm:table-cell">Status</th><th class="th hidden sm:table-cell text-right">Total biaya</th><th class="th hidden lg:table-cell text-right">Pendaftar</th><th class="th"></th></tr></thead>
+        <tbody class="divide-y divide-slate-100">
+        @forelse ($year->waves as $w)
+            @php [$stLabel, $stTone] = ['open' => ['Berjalan', 'bg-emerald-100 text-emerald-800'], 'upcoming' => ['Akan datang', 'bg-sky-100 text-sky-800'], 'closed' => ['Selesai', 'bg-slate-100 text-slate-600']][$w->stateOn()]; @endphp
+            <tr>
+                <td class="td"><a href="{{ route('admin.waves.edit', $w) }}" class="font-semibold text-slate-900 hover:text-brand-700">{{ $w->name }}</a>@if ($w->badge)<span class="badge ml-1.5 hidden bg-amber-100 text-amber-800 sm:inline-flex">{{ $w->badge }}</span>@endif
+                    <p class="sub md:hidden">{{ $w->periodLabel() }}</p><p class="mt-1 sm:hidden"><span class="badge {{ $stTone }}">{{ $stLabel }}</span> <span class="sub">· {{ $w->totalFee() ? 'Rp '.number_format($w->totalFee(), 0, ',', '.') : 'Gratis' }}</span></p></td>
+                <td class="td hidden whitespace-nowrap md:table-cell">{{ $w->periodLabel() }}</td>
+                <td class="td hidden sm:table-cell"><span class="badge {{ $stTone }}">{{ $stLabel }}</span></td>
+                <td class="td hidden whitespace-nowrap text-right tabular-nums sm:table-cell">{{ $w->totalFee() ? 'Rp '.number_format($w->totalFee(), 0, ',', '.') : 'Gratis' }}</td>
+                <td class="td hidden text-right tabular-nums lg:table-cell">{{ $counts[$w->id] ?? 0 }}</td>
+                <td class="td"><div class="row-actions"><a href="{{ route('admin.waves.edit', $w) }}" class="act">Ubah</a>
+                    <form method="POST" action="{{ route('admin.waves.destroy', $w) }}" onsubmit="return confirm('Hapus gelombang ini?')">@csrf @method('DELETE')<button class="act act-danger">Hapus</button></form></div></td>
+            </tr>
+        @empty
+            <tr><td colspan="6" class="td py-8 text-center text-slate-400">Belum ada gelombang. Tambahkan gelombang pertama.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+</div>
 @endsection

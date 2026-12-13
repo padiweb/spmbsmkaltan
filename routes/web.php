@@ -64,9 +64,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('/tahun-ajaran/{year}', [Admin\AcademicYearController::class, 'update'])->name('years.update');
             Route::post('/tahun-ajaran/{year}/aktifkan', [Admin\AcademicYearController::class, 'activate'])->name('years.activate');
             Route::delete('/tahun-ajaran/{year}', [Admin\AcademicYearController::class, 'destroy'])->name('years.destroy');
+            Route::get('/tahun-ajaran/{year}/gelombang/tambah', [Admin\WaveController::class, 'create'])->name('waves.create');
+            Route::get('/gelombang/{wave}/ubah', [Admin\WaveController::class, 'edit'])->name('waves.edit');
             Route::post('/tahun-ajaran/{year}/gelombang', [Admin\WaveController::class, 'store'])->name('waves.store');
             Route::put('/gelombang/{wave}', [Admin\WaveController::class, 'update'])->name('waves.update');
             Route::delete('/gelombang/{wave}', [Admin\WaveController::class, 'destroy'])->name('waves.destroy');
+            Route::get('/tahun-ajaran/{year}/pilihan/tambah', [Admin\RegistrationOptionController::class, 'create'])->name('options.create');
+            Route::get('/pilihan/{option}/ubah', [Admin\RegistrationOptionController::class, 'edit'])->name('options.edit');
             Route::post('/tahun-ajaran/{year}/pilihan', [Admin\RegistrationOptionController::class, 'store'])->name('options.store');
             Route::put('/pilihan/{option}', [Admin\RegistrationOptionController::class, 'update'])->name('options.update');
             Route::delete('/pilihan/{option}', [Admin\RegistrationOptionController::class, 'destroy'])->name('options.destroy');

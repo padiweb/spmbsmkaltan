@@ -47,6 +47,23 @@ class RegistrationOptionController extends Controller
         return $d;
     }
 
+    private function formData(AcademicYear $year, RegistrationOption $option): array
+    {
+        $year->load('waves');
+
+        return ['year' => $year, 'o' => $option, 'scholarships' => \App\Models\Scholarship::orderBy('sort')->get()];
+    }
+
+    public function create(AcademicYear $year)
+    {
+        return view('admin.options.form', $this->formData($year, new RegistrationOption));
+    }
+
+    public function edit(RegistrationOption $option)
+    {
+        return view('admin.options.form', $this->formData($option->academicYear, $option));
+    }
+
     public function store(Request $request, AcademicYear $year)
     {
         $data = $this->clean($request, $year->id);
@@ -57,23 +74,24 @@ class RegistrationOptionController extends Controller
         }
         $year->options()->create($data + ['code' => $code, 'sort' => $year->options()->count() + 1]);
 
-        return back()->with('ok', 'Pilihan pendaftaran ditambahkan.');
+        return redirect()->route('admin.years.options', $year)->with('ok', 'Pilihan pendaftaran ditambahkan.');
     }
 
     public function update(Request $request, RegistrationOption $option)
     {
         $option->update($this->clean($request, $option->academic_year_id)); // code tidak berubah (dipakai data pendaftar)
 
-        return back()->with('ok', 'Pilihan pendaftaran disimpan.');
+        return redirect()->route('admin.years.options', $option->academic_year_id)->with('ok', 'Pilihan pendaftaran disimpan.');
     }
 
     public function destroy(RegistrationOption $option)
     {
         if (\App\Models\Applicant::where('registration_option_id', $option->id)->exists()) {
-            return back()->withErrors(['year' => 'Pilihan ini sudah dipakai pendaftar. Nonaktifkan saja agar tidak tampil di formulir.']);
+            return redirect()->route('admin.years.options', $option->academic_year_id)->withErrors(['year' => 'Pilihan ini sudah dipakai pendaftar. Nonaktifkan saja agar tidak tampil di formulir.']);
         }
+        $yearId = $option->academic_year_id;
         $option->delete();
 
-        return back()->with('ok', 'Pilihan pendaftaran dihapus.');
+        return redirect()->route('admin.years.options', $yearId)->with('ok', 'Pilihan pendaftaran dihapus.');
     }
 }

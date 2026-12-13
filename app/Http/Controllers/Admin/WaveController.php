@@ -35,6 +35,16 @@ class WaveController extends Controller
             })->values()->all();
     }
 
+    public function create(AcademicYear $year)
+    {
+        return view('admin.waves.form', ['year' => $year, 'wave' => new Wave]);
+    }
+
+    public function edit(Wave $wave)
+    {
+        return view('admin.waves.form', ['year' => $wave->academicYear, 'wave' => $wave]);
+    }
+
     public function store(Request $request, AcademicYear $year)
     {
         $data = $request->validate($this->rules());
@@ -42,7 +52,7 @@ class WaveController extends Controller
         $data['sort'] = $year->waves()->count() + 1;
         $year->waves()->create($data);
 
-        return back()->with('ok', 'Gelombang ditambahkan.');
+        return redirect()->route('admin.years.show', $year)->with('ok', 'Gelombang ditambahkan.');
     }
 
     public function update(Request $request, Wave $wave)
@@ -51,13 +61,14 @@ class WaveController extends Controller
         $data['fees'] = $this->fees($request);
         $wave->update($data);
 
-        return back()->with('ok', 'Gelombang disimpan.');
+        return redirect()->route('admin.years.show', $wave->academic_year_id)->with('ok', 'Gelombang disimpan.');
     }
 
     public function destroy(Wave $wave)
     {
+        $yearId = $wave->academic_year_id;
         $wave->delete();
 
-        return back()->with('ok', 'Gelombang dihapus.');
+        return redirect()->route('admin.years.show', $yearId)->with('ok', 'Gelombang dihapus.');
     }
 }

@@ -13,7 +13,7 @@
                     <tr>
                         <td class="td font-bold">{{ $y->name }}</td><td class="td">{{ $y->waves_count }}</td><td class="td">{{ $y->applicants_count }}</td>
                         <td class="td">@if ($y->is_active)<span class="badge bg-brand-100 text-brand-800">Tampil di beranda</span>@endif <span class="badge {{ $c }}">{{ $t }}</span></td>
-                        <td class="td text-right"><div class="flex flex-col items-stretch gap-1.5"><a href="{{ route('admin.years.show', $y) }}" class="btn btn-light !px-3 !py-1.5">Gelombang</a><a href="{{ route('admin.years.options', $y) }}" class="btn btn-light !px-3 !py-1.5">Pilihan</a></div></td>
+                        <td class="td text-right"><div class="row-actions"><a href="{{ route('admin.years.show', $y) }}" class="act">Gelombang</a><a href="{{ route('admin.years.options', $y) }}" class="act">Pilihan</a></div></td>
                     </tr>
                 @endforeach
                 </tbody>

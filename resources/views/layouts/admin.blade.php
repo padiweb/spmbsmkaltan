@@ -30,7 +30,7 @@
     <aside class="no-print fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-brand-800 text-blue-100/80 transition-transform duration-200 md:translate-x-0" :class="side && '!translate-x-0'">
         <div class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
             <img src="{{ asset('img/logosmk.png') }}" class="h-8 w-8 object-contain" alt="">
-            <div class="leading-tight"><p class="text-sm font-bold text-white">SPMB Alhikmah</p><p class="text-xs text-blue-200/60">Panel panitia</p></div>
+            <div class="min-w-0 leading-tight"><p class="truncate text-sm font-bold text-white">SMK Alhikmah Tanon</p><p class="text-xs text-blue-200/60">SPMB Online</p></div>
         </div>
         <nav class="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-4 text-sm">
             @foreach ($groups as $title => $items)
