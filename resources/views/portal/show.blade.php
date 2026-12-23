@@ -117,8 +117,8 @@
                     <p class="mt-3 text-xs text-slate-500">Maksimal 5 MB per berkas. Dokumen asli tetap diserahkan ke sekolah saat verifikasi.</p>
                 </div>
                 <div class="grid min-w-0 gap-4 sm:grid-cols-2">
-                    <x-upload name="photo" label="Pas foto" icon="camera" pick="Pilih / ambil foto" formats="JPG, PNG, WEBP · maks 5 MB" />
-                    <x-upload name="diploma" label="Ijazah SD/MI atau SKL SMP/MTs" icon="document" ext="jpg,jpeg,png,webp,pdf" accept="image/jpeg,image/png,image/webp,application/pdf" pick="Pilih berkas" formats="JPG, PNG, PDF · maks 5 MB" />
+                    <x-upload name="photo" label="Pas foto" icon="camera" camera="user" formats="JPG, PNG, WEBP · maks 5 MB" />
+                    <x-upload name="diploma" label="Ijazah SD/MI atau SKL SMP/MTs" icon="document" ext="jpg,jpeg,png,webp,pdf" accept="image/jpeg,image/png,image/webp,application/pdf" camera="environment" formats="JPG, PNG, PDF · maks 5 MB" />
                 </div>
             </div>
 

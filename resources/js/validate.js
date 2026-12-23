@@ -149,6 +149,16 @@ export function dropzone() {
             input.files = e.dataTransfer.files;
             input.dispatchEvent(new Event('change', { bubbles: true }));
         },
+        // berkas dari kamera: salin ke input utama agar ikut terkirim & tervalidasi
+        fromCamera(cam, input) {
+            const f = cam.files[0];
+            if (!f) return;
+            const dt = new DataTransfer();
+            dt.items.add(f);
+            input.files = dt.files;
+            cam.value = '';
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        },
         clear(input) {
             input.value = '';
             input.dispatchEvent(new Event('change', { bubbles: true }));
